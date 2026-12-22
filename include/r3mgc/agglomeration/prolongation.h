@@ -147,6 +147,9 @@ check_local_interpolation(const FullMatrix  &local_matrix,
  * check_local_interpolation() fails for an agglomerate, or if the assignment of
  * the fine nodes is not a partition of the fine degrees of freedom.
  *
+ * Degenerate boxes are accepted if the basis has a single function, which has
+ * to be constant: nothing depends on the shape of the box.
+ *
  * @tparam BasisType The coarse basis on the unit box, e.g., LagrangeBasis. Only
  * n_dofs_per_cell() and shape_values() are used.
  *
@@ -280,6 +283,11 @@ build_prolongation(const BasisType                     &coarse_basis,
 
   SparseMatrix prolongation{SparsityPattern(dynamic_pattern)};
 
+  // A single function per agglomerate is a constant: it has the same value
+  // everywhere, and the map to the unit box, which does not exist if the box is
+  // flat, is not needed.
+  const bool is_constant = (n_dofs_per_cell == 1);
+
   // Then compute the entries. The components share the same local matrix.
   FullMatrix                           local_matrix;
   std::vector<types::global_dof_index> component_dofs;
@@ -288,13 +296,14 @@ build_prolongation(const BasisType                     &coarse_basis,
       const BoundingBox<dim> &box = coarse_boxes[k];
       const std::string       name =
         "agglomerate " + std::to_string(k) + " of " + level_name;
-      R3MGC_AssertThrow(!box.is_degenerate(box_tolerance),
+      R3MGC_AssertThrow(is_constant || !box.is_degenerate(box_tolerance),
                         ExcDegenerateBox(name));
 
       fetch_fine_nodes(k);
       local_matrix.reinit(nodes.size(), n_dofs_per_cell);
       for (unsigned int i = 0; i < nodes.size(); ++i)
-        coarse_basis.shape_values(box.real_to_unit(nodes[i]),
+        coarse_basis.shape_values(is_constant ? Point<dim>() :
+                                                box.real_to_unit(nodes[i]),
                                   local_matrix.row(i));
       check_local_interpolation(local_matrix, rank_tolerance, name);
 

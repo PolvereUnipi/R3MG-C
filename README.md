@@ -20,7 +20,7 @@ MATLAB, Python, ...).
 | 3    | Lagrange `Q^p` basis on boxes                            | done   |
 | 4    | Sparse matrices, COO / Matrix Market output              | done   |
 | 5    | Point-based transfers                                    | done   |
-| 6    | Cell-based transfers (continuous and discontinuous)      |        |
+| 6    | Cell-based transfers (continuous and discontinuous)      | done   |
 | 7    | Composite transfers, multi-component tests               |        |
 | 8    | Continuous integration                                   |        |
 
@@ -32,6 +32,7 @@ include/r3mgc/base/            Point, BoundingBox, ArrayView, exceptions, index 
 include/r3mgc/boost_adaptors/  Boost.Geometry traits for Point and BoundingBox
 include/r3mgc/fe/              Gauss-Lobatto points, Lagrange basis of the coarse spaces
 include/r3mgc/lac/             Dense and sparse matrices, COO and Matrix Market output
+include/r3mgc/mesh/            Description of the fine mesh for cell-based agglomeration
 include/r3mgc/rtree/           R-tree construction, traversal, agglomeration hierarchy
 tests/<module>/                deal.II-style tests: <name>.cc + <name>.output
 cmake/                         test pickup macro and test driver

@@ -1,0 +1,46 @@
+R3MG:connectivity::Exception ExcMessage
+R3MG:connectivity::  Every cell must have at least one index.
+R3MG:connectivity::Exception ExcMessage
+R3MG:connectivity::  The number of indices, 3, is not a multiple of the number of indices per cell, 2.
+R3MG:connectivity::Exception ExcMessage
+R3MG:connectivity::  The offsets must start from zero, must not decrease, and the last one must be the number of indices.
+R3MG:connectivity::Exception ExcMessage
+R3MG:connectivity::  The offsets must start from zero, must not decrease, and the last one must be the number of indices.
+R3MG:connectivity::Exception ExcMessage
+R3MG:connectivity::  The offsets must start from zero, must not decrease, and the last one must be the number of indices.
+R3MG:connectivity::Exception ExcMessage
+R3MG:connectivity::  The offsets must start from zero, must not decrease, and the last one must be the number of indices.
+R3MG:connectivity::0 3, sizes 2 0 1, last 7
+R3MG:type::81 256
+R3MG:type::Exception ExcMessage
+R3MG:type::  The space is declared as discontinuous, but the support point 1 appears both in cell 0 and in cell 1. In a discontinuous space every support point belongs to one cell, and the points of different cells that are at the same position have different indices.
+R3MG:type::256
+R3MG:input::Exception ExcMessage
+R3MG:input::  The hierarchy of an empty R-tree is not defined.
+R3MG:input::Exception ExcDimensionMismatch
+R3MG:input::  Dimension 64 not equal to 1.
+R3MG:input::Exception ExcIndexRange
+R3MG:input::  Index 80 is not in the half-open range [0,80).
+R3MG:input::Exception ExcIndexRange
+R3MG:input::  Index 80 is not in the half-open range [0,80).
+R3MG:input::Exception ExcMessage
+R3MG:input::  The coordinates of the vertices must be finite.
+R3MG:input::Exception ExcMessage
+R3MG:input::  The coordinates of the support points must be finite.
+R3MG:input::Exception ExcMessage
+R3MG:input::  The cell 63 has no vertices.
+R3MG:input::Exception ExcMessage
+R3MG:input::  Only 81 of the 82 fine degrees of freedom are assigned to an agglomerate.
+R3MG:input::Exception ExcMessage
+R3MG:input::  The indices of the degrees of freedom are needed if there is more than one component.
+R3MG:input::Exception ExcMessage
+R3MG:input::  The indices of the degrees of freedom are needed if there is more than one component.
+R3MG:input::Exception ExcDimensionMismatch
+R3MG:input::  Dimension 81 not equal to 162.
+R3MG:input::Exception ExcMessage
+R3MG:input::  The fine degree of freedom 7 is assigned more than once.
+R3MG:input::Exception ExcIndexRange
+R3MG:input::  Index 81 is not in the half-open range [0,81).
+R3MG:admissibility::Exception ExcZeroBasisFunction
+R3MG:admissibility::  The hierarchy is not admissible: on agglomerate 6 of coarse level 0 (level 2 of the R-tree), the coarse basis function 0 is zero at all the fine support points.
+R3MG:admissibility::28

@@ -73,7 +73,8 @@ struct AgglomerationParameters
 
   /**
    * An agglomerate box is degenerate if its shortest side is not longer than
-   * this number times its longest side.
+   * this number times its longest side. Degenerate boxes are not admissible,
+   * unless the coarse degree is zero.
    */
   double box_tolerance = 1e-10;
 

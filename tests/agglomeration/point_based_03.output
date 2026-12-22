@@ -26,6 +26,7 @@ R3MG:input::Exception ExcMessage
 R3MG:input::  The coordinates of the support points must be finite.
 R3MG:admissibility::Exception ExcDegenerateBox
 R3MG:admissibility::  The hierarchy is not admissible: the bounding box of agglomerate 0 of coarse level 0 (level 1 of the R-tree) is degenerate. Increase the minimum number of children m of the R-tree, or skip its leaf level.
+R3MG:admissibility::constants on flat boxes: 1 1
 R3MG:admissibility::Exception ExcTooFewPoints
 R3MG:admissibility::  The hierarchy is not admissible: agglomerate 0 of coarse level 0 (level 1 of the R-tree) owns 16 fine support points, but 25 are needed. Increase the minimum number of children m of the R-tree, skip its leaf level, or decrease the coarse degree.
 R3MG:admissibility::Exception ExcZeroBasisFunction

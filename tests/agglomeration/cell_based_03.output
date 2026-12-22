@@ -1,0 +1,16 @@
+R3MG::1d, fine degree 2, continuous, degrees 1 1 1, sizes 10x4 38x10 601x38: exact 1, cells split 1
+R3MG::1d, fine degree 2, discontinuous, degrees 1 1 1, sizes 10x4 38x10 900x38: exact 1, cells split 0
+R3MG::1d, fine degree 3, continuous, degrees 1 2, sizes 21x4 301x21: exact 1, cells split 1
+R3MG::1d, fine degree 3, discontinuous, degrees 1 2, sizes 21x4 400x21: exact 1, cells split 0
+R3MG::2d, fine degree 1, continuous, degrees 0 0, sizes 9x3 169x9: exact 1, cells split 1
+R3MG::2d, fine degree 1, discontinuous, degrees 0 0, sizes 9x3 576x9: exact 1, cells split 0
+R3MG::2d, fine degree 1, continuous, degrees 1 1, sizes 36x12 169x36: exact 1, cells split 1
+R3MG::2d, fine degree 1, discontinuous, degrees 1 1, sizes 36x12 576x36: exact 1, cells split 0
+R3MG::2d, fine degree 2, continuous, degrees 1 2, sizes 81x12 625x81: exact 1, cells split 1
+R3MG::2d, fine degree 2, discontinuous, degrees 1 2, sizes 81x12 1296x81: exact 1, cells split 0
+R3MG::2d, fine degree 3, continuous, degrees 2 3, sizes 144x18 5329x144: exact 1, cells split 1
+R3MG::2d, fine degree 3, discontinuous, degrees 2 3, sizes 144x18 9216x144: exact 1, cells split 0
+R3MG::3d, fine degree 1, continuous, degrees 1 1, sizes 96x16 1000x96: exact 1, cells split 1
+R3MG::3d, fine degree 1, discontinuous, degrees 1 1, sizes 96x16 5832x96: exact 1, cells split 0
+R3MG::3d, fine degree 2, continuous, degrees 1 2, sizes 324x16 6859x324: exact 1, cells split 1
+R3MG::3d, fine degree 2, discontinuous, degrees 1 2, sizes 324x16 19683x324: exact 1, cells split 0

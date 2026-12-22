@@ -96,6 +96,24 @@ main()
   r3mglog.push("admissibility");
   build_point_based_transfers<2>(grid, two_levels);
   check_throw(build_point_based_transfers<2>(line, two_levels));
+  // Constant functions do not depend on the box, which can be flat.
+  AgglomerationParameters constant_functions(3, 0);
+  constant_functions.skip_leaf_level = false;
+  const auto constants =
+    build_point_based_transfers<2>(line, constant_functions);
+  bool all_flat = true, all_ones = true;
+  for (const auto &boxes : constants.boxes)
+    for (const auto &box : boxes)
+      all_flat = all_flat && box.is_degenerate(1e-10);
+  for (const auto &prolongation : constants.prolongations)
+    for (types::global_dof_index i = 0; i < prolongation.m(); ++i)
+      {
+        const auto row = prolongation.get_sparsity_pattern().row(i);
+        all_ones =
+          all_ones && row.size() == 1 && prolongation.el(i, row[0]) == 1.;
+      }
+  r3mglog << "constants on flat boxes: " << all_flat << ' ' << all_ones
+          << std::endl;
   check_throw(
     build_point_based_transfers<2>(grid, AgglomerationParameters(2, 4)));
 
