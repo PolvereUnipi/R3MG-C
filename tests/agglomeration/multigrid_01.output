@@ -1,0 +1,18 @@
+R3MG::points, 2d, components 1, degrees 0, unknowns 1089: iterations 75 -> 16, solution correct 1
+R3MG::cells, 2d, components 1, degrees 0, unknowns 1089: iterations 75 -> 16, solution correct 1
+R3MG::discontinuous, 2d, components 1, degrees 0, unknowns 4096: iterations 147 -> 30, solution correct 1
+R3MG::points, 2d, components 1, degrees 1, unknowns 289: iterations 42 -> 8, solution correct 1
+R3MG::cells, 2d, components 1, degrees 1, unknowns 289: iterations 42 -> 8, solution correct 1
+R3MG::discontinuous, 2d, components 1, degrees 1, unknowns 1024: iterations 80 -> 15, solution correct 1
+R3MG::points, 2d, components 1, degrees 1, unknowns 1089: iterations 75 -> 9, solution correct 1
+R3MG::cells, 2d, components 1, degrees 1, unknowns 1089: iterations 75 -> 8, solution correct 1
+R3MG::discontinuous, 2d, components 1, degrees 1, unknowns 4096: iterations 147 -> 16, solution correct 1
+R3MG::points, 2d, components 1, degrees 1 1, unknowns 1089: iterations 75 -> 10, solution correct 1
+R3MG::cells, 2d, components 1, degrees 1 1, unknowns 1089: iterations 75 -> 10, solution correct 1
+R3MG::discontinuous, 2d, components 1, degrees 1 1, unknowns 4096: iterations 147 -> 19, solution correct 1
+R3MG::points, 2d, components 2, degrees 1 1, unknowns 882: iterations 82 -> 14, solution correct 1
+R3MG::cells, 2d, components 2, degrees 1 1, unknowns 882: iterations 82 -> 14, solution correct 1
+R3MG::discontinuous, 2d, components 2, degrees 1 1, unknowns 3200: iterations 154 -> 27, solution correct 1
+R3MG::points, 3d, components 1, degrees 1, unknowns 1000: iterations 29 -> 7, solution correct 1
+R3MG::cells, 3d, components 1, degrees 1, unknowns 1000: iterations 29 -> 8, solution correct 1
+R3MG::discontinuous, 3d, components 1, degrees 1, unknowns 5832: iterations 55 -> 18, solution correct 1

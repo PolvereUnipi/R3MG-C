@@ -197,6 +197,10 @@ build_cell_based_transfers(
                       ExcDimensionMismatch(dof_indices.size(),
                                            n_points * n_components));
 
+  // A curved cell can go beyond its vertices: with its support points, the box
+  // also contains the curved part, and all the points that the agglomerate will
+  // own. On cells with straight edges they only change the box by round-off,
+  // which can still decide the ties between cells in the tree.
   std::vector<BoxAndIndex<dim>> cell_boxes;
   cell_boxes.reserve(mesh.cell_vertices.n_cells());
   std::vector<Point<dim>> points_of_cell;
@@ -206,6 +210,8 @@ build_cell_based_transfers(
       points_of_cell.clear();
       for (const auto v : mesh.cell_vertices.cell(cell))
         points_of_cell.push_back(mesh.vertices[v]);
+      for (const auto i : mesh.cell_support_points.cell(cell))
+        points_of_cell.push_back(mesh.support_points[i]);
       cell_boxes.emplace_back(BoundingBox<dim>(points_of_cell), cell);
     }
 

@@ -32,7 +32,8 @@ function(r3mgc_pickup_tests module)
   file(GLOB test_sources RELATIVE "${source_dir}" "${source_dir}/*.cc")
   list(SORT test_sources)
 
-  if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+  # Without a build type, NDEBUG is not defined: the checks are active.
+  if(CMAKE_BUILD_TYPE STREQUAL "Debug" OR CMAKE_BUILD_TYPE STREQUAL "")
     set(build_suffix "debug")
   else()
     set(build_suffix "release")

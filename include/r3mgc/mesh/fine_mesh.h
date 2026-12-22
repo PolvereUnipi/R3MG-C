@@ -109,18 +109,16 @@ template <int dim>
 struct FineMesh
 {
   /**
-   * The points that define the size of the cells, in any order.
+   * The vertices of the cells, in any order.
    */
   std::vector<Point<dim>> vertices;
 
   /**
-   * For every cell, the indices of its points in #vertices, in any order. The
-   * box of the cell, which is what the R*-tree works with, is the smallest one
-   * that contains them.
+   * For every cell, the indices of its vertices in #vertices, in any order.
    *
-   * For cells with straight edges they are the vertices. If a cell is curved,
-   * its box should also contain the part that goes beyond the vertices: add to
-   * the list other points of the cell, e.g., the ones that define its map.
+   * The R*-tree works with the box of the cell, which is the smallest one that
+   * contains both its vertices and its support points. Hence, nothing special
+   * has to be done if the cell is curved.
    */
   Connectivity cell_vertices;
 

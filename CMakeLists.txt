@@ -24,7 +24,11 @@ option(R3MGC_BUILD_TESTS "Build the test suite of the library." ON)
 # checks implemented with R3MGC_Assert are only active in debug mode. Every
 # build type other than Debug defines NDEBUG, and therefore disables them.
 #
-if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+# Only do this if R3MG-C is built on its own: a project that includes it with
+# add_subdirectory() must be able to choose its own build type.
+#
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR AND
+   NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE "Debug" CACHE STRING "Choose the type of build." FORCE)
   set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS
     "Debug" "Release" "RelWithDebInfo" "MinSizeRel")

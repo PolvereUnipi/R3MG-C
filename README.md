@@ -11,19 +11,6 @@ MATLAB, Python, ...).
 
 **Boost is the only dependency** (header-only components only).
 
-## Status
-
-| Step | Content                                                  | Status |
-|------|----------------------------------------------------------|--------|
-| 1    | Project skeleton, `Point`, `BoundingBox`, R-tree wrapper | done   |
-| 2    | R-tree hierarchy (agglomerates + parent/children)        | done   |
-| 3    | Lagrange `Q^p` basis on boxes                            | done   |
-| 4    | Sparse matrices, COO / Matrix Market output              | done   |
-| 5    | Point-based transfers                                    | done   |
-| 6    | Cell-based transfers (continuous and discontinuous)      | done   |
-| 7    | Composite transfers, multi-component tests               | done   |
-| 8    | Continuous integration                                   | written, not yet run on GitHub |
-
 ## Usage
 
 You give the library the positions of your degrees of freedom (DoFs), and it
@@ -46,8 +33,7 @@ Without CMake, compile with `-std=c++17 -I/path/to/R3MG-C/include` and the
 include directory of Boost. There is no `make install` yet.
 
 For real problems, compile with optimization: `-DCMAKE_BUILD_TYPE=Release`, or
-`-O2 -DNDEBUG`. If your CMake project does not choose a build type,
-`add_subdirectory(R3MG-C)` sets it to `Debug`, which is slow.
+`-O2 -DNDEBUG`.
 
 ### 2. Choose how to agglomerate
 
@@ -118,10 +104,10 @@ const auto transfers = r3mgc::build_cell_based_transfers<2>(
 ```
 
 - The order of the indices inside a cell does not matter.
-- If cells are curved, add to `cell_vertices` other points of the cell, so that
-  its bounding box contains all of it.
-- If the cells do not have the same number of points, use
-  `Connectivity(offsets, indices)`.
+- Mixed meshes (e.g., triangles and quadrilaterals): use
+  `Connectivity(offsets, indices)`, where the vertices of cell `k` are
+  `indices[offsets[k]]`, ..., `indices[offsets[k+1]-1]`. The same holds for the
+  DoFs of the cells.
 - In a DG space every cell has its own DoFs. Points of different cells at the
   same position must be repeated, with different indices.
 
