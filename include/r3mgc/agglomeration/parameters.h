@@ -83,6 +83,25 @@ struct AgglomerationParameters
    * matrices, see FullMatrix::rank().
    */
   double rank_tolerance = 1e-10;
+
+  /**
+   * Whether to accept agglomerates that own fewer fine support points than
+   * their coarse functions, on all the coarse levels but the coarsest one.
+   *
+   * On these agglomerates the coarse functions are linearly dependent. The
+   * coarse space does not lose anything, but some of its functions are
+   * redundant, and the matrix P^T A P of that level is singular. Multigrid
+   * methods still converge if they only use that matrix in a smoother that
+   * accepts it, e.g., Chebyshev-Jacobi or pointwise Gauss-Seidel. Other
+   * smoothers fail, in particular the ones that invert diagonal blocks, such
+   * as the default one of PETSc, if it is not used with -mat_no_inode.
+   *
+   * The matrix of the coarsest level is usually factorized, so it must not be
+   * singular: this is checked on the fine support points. A coarse function
+   * that is zero at all the points of its agglomerate is never accepted, since
+   * its diagonal entry of P^T A P would be zero.
+   */
+  bool allow_too_few_points = false;
 };
 
 

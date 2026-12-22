@@ -577,4 +577,15 @@ main()
   test_all<2, 2>(32, AgglomerationParameters(3, 1));
   test_all<2, 2>(20, AgglomerationParameters(3, 1), 2);
   test_all<4, 3>(9, AgglomerationParameters(2, 1));
+
+  // Some agglomerates of the intermediate level own fewer points than coarse
+  // functions, so its matrix is singular. The coarsest one is not.
+  AgglomerationParameters few_points(3, 2);
+  few_points.allow_too_few_points = true;
+  const auto mesh                 = make_mesh<2>(34, FineSpaceType::continuous);
+  test("cells, too few points",
+       mesh,
+       build_cell_based_transfers<2>(mesh,
+                                     FineSpaceType::continuous,
+                                     few_points));
 }

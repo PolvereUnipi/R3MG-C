@@ -16,3 +16,4 @@ R3MG::discontinuous, 2d, components 2, degrees 1 1, unknowns 3200: iterations 15
 R3MG::points, 3d, components 1, degrees 1, unknowns 1000: iterations 29 -> 7, solution correct 1
 R3MG::cells, 3d, components 1, degrees 1, unknowns 1000: iterations 29 -> 8, solution correct 1
 R3MG::discontinuous, 3d, components 1, degrees 1, unknowns 5832: iterations 55 -> 18, solution correct 1
+R3MG::cells, too few points, 2d, components 1, degrees 2 2, unknowns 1225: iterations 80 -> 7, solution correct 1

@@ -102,6 +102,23 @@ using namespace AdmissibilityExceptions;
 
 
 /**
+ * Compute the values of the functions of @p coarse_basis on @p box at the points
+ * @p nodes: entry (i,j) of @p local_matrix is the value of the j-th function at
+ * the i-th point.
+ *
+ * A basis with a single function is a constant, which has the same value
+ * everywhere: the box is not used, and can be flat.
+ */
+template <int dim, typename BasisType>
+void
+compute_local_interpolation(const BasisType               &coarse_basis,
+                            const BoundingBox<dim>        &box,
+                            const std::vector<Point<dim>> &nodes,
+                            FullMatrix                    &local_matrix);
+
+
+
+/**
  * Throw an exception, also in release mode, if the coarse functions of an
  * agglomerate are not linearly independent on the fine space, since then the
  * level matrix P^T A P would be singular.
@@ -111,12 +128,17 @@ using namespace AdmissibilityExceptions;
  * the most general. The last one implies the previous ones, which are there
  * to give a more useful message.
  *
+ * If @p allow_too_few_points is true, and there are fewer nodes than coarse
+ * functions, only check that no function is zero at all the nodes. See
+ * AgglomerationParameters::allow_too_few_points.
+ *
  * @p name describes the agglomerate in the message.
  */
 inline void
 check_local_interpolation(const FullMatrix  &local_matrix,
                           const double       rank_tolerance,
-                          const std::string &name);
+                          const std::string &name,
+                          const bool         allow_too_few_points = false);
 
 
 
@@ -172,6 +194,7 @@ check_local_interpolation(const FullMatrix  &local_matrix,
  * @param rank_tolerance See FullMatrix::rank().
  * @param level_name A description of the coarse level, used in the messages of
  * the exceptions.
+ * @param allow_too_few_points See check_local_interpolation().
  */
 template <int dim, typename BasisType, typename FineNodesGetter>
 SparseMatrix
@@ -182,21 +205,43 @@ build_prolongation(const BasisType                     &coarse_basis,
                    const FineNodesGetter               &get_fine_nodes,
                    const double                         box_tolerance,
                    const double                         rank_tolerance,
-                   const std::string                   &level_name);
+                   const std::string                   &level_name,
+                   const bool allow_too_few_points = false);
 
 
 
 /* ------------------- Inline and template functions ----------------------- */
 
+template <int dim, typename BasisType>
+void
+compute_local_interpolation(const BasisType               &coarse_basis,
+                            const BoundingBox<dim>        &box,
+                            const std::vector<Point<dim>> &nodes,
+                            FullMatrix                    &local_matrix)
+{
+  const unsigned int n_dofs_per_cell = coarse_basis.n_dofs_per_cell();
+  const bool         is_constant     = (n_dofs_per_cell == 1);
+
+  local_matrix.reinit(nodes.size(), n_dofs_per_cell);
+  for (unsigned int i = 0; i < nodes.size(); ++i)
+    coarse_basis.shape_values(is_constant ? Point<dim>() :
+                                            box.real_to_unit(nodes[i]),
+                              local_matrix.row(i));
+}
+
+
+
 inline void
 check_local_interpolation(const FullMatrix  &local_matrix,
                           const double       rank_tolerance,
-                          const std::string &name)
+                          const std::string &name,
+                          const bool         allow_too_few_points)
 {
   const unsigned int n_nodes = local_matrix.m();
   const unsigned int n_dofs  = local_matrix.n();
 
-  R3MGC_AssertThrow(n_nodes >= n_dofs, ExcTooFewPoints(name, n_nodes, n_dofs));
+  R3MGC_AssertThrow(n_nodes >= n_dofs || allow_too_few_points,
+                    ExcTooFewPoints(name, n_nodes, n_dofs));
 
   double              max_entry = 0.;
   std::vector<double> column_max(n_dofs, 0.);
@@ -209,6 +254,10 @@ check_local_interpolation(const FullMatrix  &local_matrix,
   for (unsigned int j = 0; j < n_dofs; ++j)
     R3MGC_AssertThrow(column_max[j] > rank_tolerance * max_entry,
                       ExcZeroBasisFunction(name, j));
+
+  // Here the option is on: the functions cannot be linearly independent.
+  if (n_nodes < n_dofs)
+    return;
 
   const unsigned int rank = local_matrix.rank(rank_tolerance);
   R3MGC_AssertThrow(rank == n_dofs, ExcRankDeficient(name, rank, n_dofs));
@@ -225,7 +274,8 @@ build_prolongation(const BasisType                     &coarse_basis,
                    const FineNodesGetter               &get_fine_nodes,
                    const double                         box_tolerance,
                    const double                         rank_tolerance,
-                   const std::string                   &level_name)
+                   const std::string                   &level_name,
+                   const bool                           allow_too_few_points)
 {
   const unsigned int n_dofs_per_cell = coarse_basis.n_dofs_per_cell();
   const types::global_dof_index n_coarse_dofs =
@@ -300,12 +350,11 @@ build_prolongation(const BasisType                     &coarse_basis,
                         ExcDegenerateBox(name));
 
       fetch_fine_nodes(k);
-      local_matrix.reinit(nodes.size(), n_dofs_per_cell);
-      for (unsigned int i = 0; i < nodes.size(); ++i)
-        coarse_basis.shape_values(is_constant ? Point<dim>() :
-                                                box.real_to_unit(nodes[i]),
-                                  local_matrix.row(i));
-      check_local_interpolation(local_matrix, rank_tolerance, name);
+      compute_local_interpolation(coarse_basis, box, nodes, local_matrix);
+      check_local_interpolation(local_matrix,
+                                rank_tolerance,
+                                name,
+                                allow_too_few_points);
 
       component_dofs.resize(nodes.size());
       for (unsigned int c = 0; c < n_components; ++c)

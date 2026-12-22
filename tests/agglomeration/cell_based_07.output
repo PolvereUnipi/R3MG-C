@@ -1,0 +1,12 @@
+R3MG:default::Exception ExcTooFewPoints
+R3MG:default::  The hierarchy is not admissible: agglomerate 10 of coarse level 1 (level 3 of the R-tree) owns 7 fine support points, but 9 are needed. Increase the minimum number of children m of the R-tree, skip its leaf level, or decrease the coarse degree.
+R3MG:option::189 x 54
+R3MG:option::361 x 189
+R3MG:option::1 of 21 agglomerates with too few points, 1 represent any value
+R3MG:option::linear functions are exact: 1
+R3MG:coarsest::Exception ExcTooFewPoints
+R3MG:coarsest::  The hierarchy is not admissible: agglomerate 10 of coarse level 0 (level 3 of the R-tree) owns 7 fine support points, but 9 are needed. Increase the minimum number of children m of the R-tree, skip its leaf level, or decrease the coarse degree.
+R3MG:coarsest::Exception ExcTooFewPoints
+R3MG:coarsest::  The hierarchy is not admissible: agglomerate 2 of the coarsest level owns 6 fine support points, but 9 are needed. Increase the minimum number of children m of the R-tree, skip its leaf level, or decrease the coarse degree.
+R3MG:zero::Exception ExcZeroBasisFunction
+R3MG:zero::  The hierarchy is not admissible: on agglomerate 42 of coarse level 1 (level 3 of the R-tree), the coarse basis function 0 is zero at all the fine support points.

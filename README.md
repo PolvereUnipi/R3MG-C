@@ -137,13 +137,20 @@ their points like all the others. If they were removed from it, leave them out.
 - **Minimum number of children `m`** (the template argument): larger values give
   larger agglomerates, and a faster coarsening. Start with 2. If an exception
   says that the hierarchy is not admissible, increase it: high coarse degrees and
-  3d problems need more points per agglomerate, e.g., `m = 4`.
+  3d problems need more points per agglomerate, e.g., `m = 4`. Tetrahedra need
+  even more with cell-based agglomeration, e.g., `m = 6`.
 - **Number of levels**: it includes the fine one. If the problem is too small for
   it, the exception says how many levels are available.
 
 If something is wrong, the library throws an exception derived from
 `std::exception`, in release mode too, and never returns matrices that would make
-`P^T A P` singular because of the agglomerates.
+`P^T A P` singular because of the agglomerates, unless you ask for it:
+
+- `allow_too_few_points = true`, in the parameters, accepts agglomerates that own
+  fewer points than their coarse functions, on all levels but the coarsest one.
+  The matrices of these levels are singular, and the smoother has to accept it:
+  Chebyshev-Jacobi and pointwise Gauss-Seidel do. The default smoother of PETSc
+  does only with `-mat_no_inode`. If you are not sure, increase `m` instead.
 
 ### 4. Use the matrices
 

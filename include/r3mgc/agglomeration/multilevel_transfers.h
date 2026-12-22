@@ -25,6 +25,7 @@
 
 #include <r3mgc/fe/lagrange_basis.h>
 
+#include <r3mgc/lac/full_matrix.h>
 #include <r3mgc/lac/sparse_matrix.h>
 
 #include <cstddef>
@@ -103,6 +104,11 @@ coarsest_tree_level(const HierarchyType           &hierarchy,
  * meaning of @p n_fine_dofs and @p n_components. Its first argument is the index
  * of a node on the level of @p hierarchy where the finest coarse space is
  * defined.
+ *
+ * With AgglomerationParameters::allow_too_few_points, the functions of the
+ * intermediate levels can be linearly dependent, and the checks on consecutive
+ * levels do not guarantee anymore that the coarsest ones are independent on the
+ * fine space. Hence, this is checked directly at the fine nodes.
  */
 template <typename HierarchyType, typename FineNodesGetter>
 MultilevelTransfers<HierarchyType::dim>
@@ -208,7 +214,8 @@ build_multilevel_transfers(const HierarchyType           &hierarchy,
                              nodes_getter,
                              parameters.box_tolerance,
                              parameters.rank_tolerance,
-                             level_name));
+                             level_name,
+                             parameters.allow_too_few_points && l > 0));
       };
 
       if (l + 1 == n_coarse_levels)
@@ -241,6 +248,41 @@ build_multilevel_transfers(const HierarchyType           &hierarchy,
 
           add_prolongation(fine_boxes.size() * n_fine * n_components,
                            get_nodes_of_children);
+        }
+    }
+
+  // With a single coarse level this has already been checked.
+  if (parameters.allow_too_few_points && n_coarse_levels > 1)
+    {
+      const LagrangeBasis<dim> basis(parameters.coarse_degrees[0]);
+      FullMatrix               local_matrix;
+      for (types::global_cell_index k = 0; k < transfers.boxes[0].size(); ++k)
+        {
+          // The descendants of a node are contiguous on every level.
+          types::global_cell_index first = k, last = k + 1;
+          for (unsigned int l = 0; l + 1 < n_coarse_levels; ++l)
+            {
+              first = hierarchy.children(first_tree_level + l, first).first;
+              last  = hierarchy.children(first_tree_level + l, last - 1).second;
+            }
+
+          std::vector<Point<dim>> all_nodes;
+          for (types::global_cell_index j = first; j < last; ++j)
+            {
+              std::vector<Point<dim>>              nodes;
+              std::vector<types::global_dof_index> dof_indices;
+              get_fine_nodes(j, nodes, dof_indices);
+              all_nodes.insert(all_nodes.end(), nodes.begin(), nodes.end());
+            }
+
+          compute_local_interpolation(basis,
+                                      transfers.boxes[0][k],
+                                      all_nodes,
+                                      local_matrix);
+          check_local_interpolation(local_matrix,
+                                    parameters.rank_tolerance,
+                                    "agglomerate " + std::to_string(k) +
+                                      " of the coarsest level");
         }
     }
 
