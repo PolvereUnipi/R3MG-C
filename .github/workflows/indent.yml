@@ -1,0 +1,28 @@
+# Check that the code is formatted with clang-format. Other versions of
+# clang-format can give a different result, so the version is fixed.
+
+name: indent
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  indent:
+    name: indent
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: indent
+        run: |
+          clang-format-17 --version
+          find include tests -name "*.h" -o -name "*.cc" |
+            xargs clang-format-17 --dry-run --Werror
