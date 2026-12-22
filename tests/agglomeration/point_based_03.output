@@ -1,0 +1,36 @@
+R3MG:parameters::Exception ExcMessage
+R3MG:parameters::  At least two levels are needed: the fine space and a coarse one.
+R3MG:parameters::Exception ExcMessage
+R3MG:parameters::  At least two levels are needed: the fine space and a coarse one.
+R3MG:parameters::Exception ExcDimensionMismatch
+R3MG:parameters::  Dimension 1 not equal to 2.
+R3MG:parameters::Exception ExcMessage
+R3MG:parameters::  The polynomial degrees must not increase towards coarser levels. Note that the first degree is the one of the coarsest level.
+R3MG:input::Exception ExcMessage
+R3MG:input::  The indices of the degrees of freedom are needed if there is more than one component.
+R3MG:input::Exception ExcMessage
+R3MG:input::  The indices of the degrees of freedom are needed if there is more than one component.
+R3MG:input::Exception ExcDimensionMismatch
+R3MG:input::  Dimension 64 not equal to 128.
+R3MG:input::Exception ExcMessage
+R3MG:input::  The fine degree of freedom 7 is assigned more than once.
+R3MG:input::Exception ExcIndexRange
+R3MG:input::  Index 64 is not in the half-open range [0,64).
+R3MG:input::Exception ExcMessage
+R3MG:input::  The hierarchy of an empty R-tree is not defined.
+R3MG:input::Exception ExcMessage
+R3MG:input::  The hierarchy needs 8 coarse levels, but the R-tree only provides 1 (its root and its leaf nodes are not used).
+R3MG:input::Exception ExcMessage
+R3MG:input::  The hierarchy needs 1 coarse levels, but the R-tree only provides 0 (its root and its leaf nodes are not used).
+R3MG:input::Exception ExcMessage
+R3MG:input::  The coordinates of the support points must be finite.
+R3MG:admissibility::Exception ExcDegenerateBox
+R3MG:admissibility::  The hierarchy is not admissible: the bounding box of agglomerate 0 of coarse level 0 (level 1 of the R-tree) is degenerate. Increase the minimum number of children m of the R-tree, or skip its leaf level.
+R3MG:admissibility::Exception ExcTooFewPoints
+R3MG:admissibility::  The hierarchy is not admissible: agglomerate 0 of coarse level 0 (level 1 of the R-tree) owns 16 fine support points, but 25 are needed. Increase the minimum number of children m of the R-tree, skip its leaf level, or decrease the coarse degree.
+R3MG:admissibility::Exception ExcZeroBasisFunction
+R3MG:admissibility::  The hierarchy is not admissible: on agglomerate 0 of the test level, the coarse basis function 3 is zero at all the fine support points.
+R3MG:admissibility::Exception ExcRankDeficient
+R3MG:admissibility::  The hierarchy is not admissible: on agglomerate 0 of the test level, the local interpolation matrix has rank 3 instead of 4. The positions of the fine support points do not determine the coarse polynomials.
+R3MG:admissibility::Exception ExcMessage
+R3MG:admissibility::  Only 4 of the 5 fine degrees of freedom are assigned to an agglomerate.

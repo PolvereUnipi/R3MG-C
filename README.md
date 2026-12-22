@@ -19,7 +19,7 @@ MATLAB, Python, ...).
 | 2    | R-tree hierarchy (agglomerates + parent/children)        | done   |
 | 3    | Lagrange `Q^p` basis on boxes                            | done   |
 | 4    | Sparse matrices, COO / Matrix Market output              | done   |
-| 5    | Point-based transfers                                    |        |
+| 5    | Point-based transfers                                    | done   |
 | 6    | Cell-based transfers (continuous and discontinuous)      |        |
 | 7    | Composite transfers, multi-component tests               |        |
 | 8    | Continuous integration                                   |        |
@@ -27,6 +27,7 @@ MATLAB, Python, ...).
 ## Layout
 
 ```
+include/r3mgc/agglomeration/   Transfer matrices of the multilevel hierarchy
 include/r3mgc/base/            Point, BoundingBox, ArrayView, exceptions, index types
 include/r3mgc/boost_adaptors/  Boost.Geometry traits for Point and BoundingBox
 include/r3mgc/fe/              Gauss-Lobatto points, Lagrange basis of the coarse spaces

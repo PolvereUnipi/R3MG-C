@@ -1,0 +1,12 @@
+R3MG::1d, degrees 1 1 1, sizes 10x4 38x10 300x38: exact 1
+R3MG::1d, degrees 2 4, sizes 55x6 700x55: exact 1
+R3MG::2d, degrees 0, sizes 300x19: exact 1
+R3MG::2d, degrees 1 1 1, sizes 20x8 76x20 300x76: exact 1
+R3MG::2d, degrees 0 2, sizes 99x2 700x99: exact 1
+R3MG::2d, degrees 1 2, sizes 99x8 700x99: exact 1
+R3MG::2d, degrees 2 3, sizes 176x18 1100x176: exact 1
+R3MG::3d, degrees 1 1, sizes 120x16 900x120: exact 1
+R3MG::3d, degrees 1 2, sizes 432x16 3000x432: exact 1
+R3MG::2d, degrees 2 2, sizes 504x36 1000x504: exact 1
+R3MG::components, transfer 0: 297x24, as the scalar one 1
+R3MG::components, transfer 1: 2100x297, as the scalar one 1

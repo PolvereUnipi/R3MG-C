@@ -10,6 +10,7 @@
 #
 # Every subdirectory is a module of tests, see cmake/r3mgc_pickup_tests.cmake.
 #
+r3mgc_pickup_tests(agglomeration)
 r3mgc_pickup_tests(base)
 r3mgc_pickup_tests(fe)
 r3mgc_pickup_tests(lac)
