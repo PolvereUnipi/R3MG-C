@@ -1,0 +1,12 @@
+R3MG::size 30 x 17, equal to the dense matrix: 1, number of entries correct: 1
+R3MG::small matrix: 0 0 3.5 0
+R3MG::Exception ExcMessage
+R3MG::  The entry (0,1) is not part of the sparsity pattern.
+R3MG::Exception ExcMessage
+R3MG::  The entry (1,0) is not part of the sparsity pattern.
+R3MG::Exception ExcIndexRange
+R3MG::  Index 2 is not in the half-open range [0,2).
+R3MG::Exception ExcDimensionMismatch
+R3MG::  Dimension 1 not equal to 2.
+R3MG::Exception ExcDimensionMismatch
+R3MG::  Dimension 2 not equal to 1.

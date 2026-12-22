@@ -1,0 +1,26 @@
+R3MG::nodes, 1d, degree 0: 1 x 1, rank 1, zero column 0
+R3MG::nodes, 2d, degree 0: 1 x 1, rank 1, zero column 0
+R3MG::nodes, 3d, degree 0: 1 x 1, rank 1, zero column 0
+R3MG::nodes, 1d, degree 1: 2 x 2, rank 2, zero column 0
+R3MG::nodes, 2d, degree 1: 4 x 4, rank 4, zero column 0
+R3MG::nodes, 3d, degree 1: 8 x 8, rank 8, zero column 0
+R3MG::nodes, 1d, degree 2: 3 x 3, rank 3, zero column 0
+R3MG::nodes, 2d, degree 2: 9 x 9, rank 9, zero column 0
+R3MG::nodes, 3d, degree 2: 27 x 27, rank 27, zero column 0
+R3MG::nodes, 1d, degree 3: 4 x 4, rank 4, zero column 0
+R3MG::nodes, 2d, degree 3: 16 x 16, rank 16, zero column 0
+R3MG::nodes, 3d, degree 3: 64 x 64, rank 64, zero column 0
+R3MG::nodes, 1d, degree 4: 5 x 5, rank 5, zero column 0
+R3MG::nodes, 2d, degree 4: 25 x 25, rank 25, zero column 0
+R3MG::nodes, 3d, degree 4: 125 x 125, rank 125, zero column 0
+R3MG::diagonal, 2d, degree 0: 30 x 1, rank 1, zero column 0
+R3MG::horizontal line, 2d, degree 0: 30 x 1, rank 1, zero column 0
+R3MG::diagonal, 2d, degree 1: 30 x 4, rank 3, zero column 0
+R3MG::horizontal line, 2d, degree 1: 30 x 4, rank 2, zero column 0
+R3MG::diagonal, 2d, degree 2: 30 x 9, rank 5, zero column 0
+R3MG::horizontal line, 2d, degree 2: 30 x 9, rank 3, zero column 0
+R3MG::diagonal, 2d, degree 3: 30 x 16, rank 7, zero column 0
+R3MG::horizontal line, 2d, degree 3: 30 x 16, rank 4, zero column 0
+R3MG::diagonal, 2d, degree 4: 30 x 25, rank 9, zero column 0
+R3MG::horizontal line, 2d, degree 4: 30 x 25, rank 5, zero column 0
+R3MG::edge midpoints, 2d, degree 1: 4 x 4, rank 3, zero column 0

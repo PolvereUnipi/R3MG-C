@@ -18,9 +18,9 @@ MATLAB, Python, ...).
 | 1    | Project skeleton, `Point`, `BoundingBox`, R-tree wrapper | done   |
 | 2    | R-tree hierarchy (agglomerates + parent/children)        | done   |
 | 3    | Lagrange `Q^p` basis on boxes                            | done   |
-| 4    | Sparse matrices, COO / Matrix Market output              |        |
+| 4    | Sparse matrices, COO / Matrix Market output              | done   |
 | 5    | Point-based transfers                                    |        |
-| 6    | Cell-based transfers                                     |        |
+| 6    | Cell-based transfers (continuous and discontinuous)      |        |
 | 7    | Composite transfers, multi-component tests               |        |
 | 8    | Continuous integration                                   |        |
 
@@ -30,7 +30,9 @@ MATLAB, Python, ...).
 include/r3mgc/base/            Point, BoundingBox, ArrayView, exceptions, index types
 include/r3mgc/boost_adaptors/  Boost.Geometry traits for Point and BoundingBox
 include/r3mgc/fe/              Gauss-Lobatto points, Lagrange basis of the coarse spaces
+include/r3mgc/lac/             Dense and sparse matrices, COO and Matrix Market output
 include/r3mgc/rtree/           R-tree construction, traversal, agglomeration hierarchy
+source/<module>/               implementation of the classes that are not templates
 tests/<module>/                deal.II-style tests: <name>.cc + <name>.output
 cmake/                         test pickup macro and test driver
 ```
@@ -64,5 +66,5 @@ The code follows the deal.II style, enforced by the `.clang-format` file (the
 one of deal.II, with the include categories adapted to R3MG-C):
 
 ```sh
-clang-format -i $(find include tests -name "*.h" -o -name "*.cc")
+clang-format -i $(find include source tests -name "*.h" -o -name "*.cc")
 ```

@@ -1,0 +1,19 @@
+R3MG::3 x 2000
+R3MG::entries: (0,0) (0,1999) (2,0) (2,1) (2,5)
+R3MG::values correct: 1
+R3MG:file::%%MatrixMarket matrix coordinate real general
+R3MG:file::3 2000 5
+R3MG:file::1 1 0.5
+R3MG:file::1 2000 -0.25
+R3MG:file::3 1 1234.5
+R3MG:file::3 2 0
+R3MG:file::3 6 9.9999999999999995e-21
+R3MG::same file: 1
+R3MG::state of the stream: +1.234,57
+R3MG::values read back exactly: 1
+R3MG:empty::%%MatrixMarket matrix coordinate real general
+R3MG:empty::0 0 0
+R3MG::Exception ExcMessage
+R3MG::  Writing the matrix in Matrix Market format failed.
+R3MG::Exception ExcDimensionMismatch
+R3MG::  Dimension 5 not equal to 4.

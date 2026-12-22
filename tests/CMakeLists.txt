@@ -12,4 +12,5 @@
 #
 r3mgc_pickup_tests(base)
 r3mgc_pickup_tests(fe)
+r3mgc_pickup_tests(lac)
 r3mgc_pickup_tests(rtree)

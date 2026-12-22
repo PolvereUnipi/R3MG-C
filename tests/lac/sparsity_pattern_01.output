@@ -1,0 +1,23 @@
+R3MG:dynamic::5 x 8
+R3MG:dynamic::row 0: 4 5 6 7
+R3MG:dynamic::row 1:
+R3MG:dynamic::row 2:
+R3MG:dynamic::row 3: 0 1 2 3 7
+R3MG:dynamic::row 4: 1 5
+R3MG:compressed::5 x 8
+R3MG:compressed::row 0: 4 5 6 7
+R3MG:compressed::row 1:
+R3MG:compressed::row 2:
+R3MG:compressed::row 3: 0 1 2 3 7
+R3MG:compressed::row 4: 1 5
+R3MG:compressed::entries: 11, row starts: 0 4 4 4 9 11
+R3MG:compressed::positions of (0,4) (3,0) (3,7) (4,5): 0 4 8 10
+R3MG:compressed::not in the pattern, (0,3) (1,0) (3,4) (4,7): 11 11 11 11
+R3MG:empty::0 x 0
+R3MG:empty::2 x 0
+R3MG:empty::row 0:
+R3MG:empty::row 1:
+R3MG::Exception ExcIndexRange
+R3MG::  Index 5 is not in the half-open range [0,5).
+R3MG::Exception ExcIndexRange
+R3MG::  Index 8 is not in the half-open range [0,8).

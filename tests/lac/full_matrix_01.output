@@ -1,0 +1,11 @@
+R3MG::size 2 x 3, entries 0 5 0 0 0 7
+R3MG::rank = 2
+R3MG::after reinit: size 3 x 2, rank of the zero matrix = 0
+R3MG::rank of the empty matrices = 0 0 0
+R3MG::scaling 1e0: all the ranks are correct 1
+R3MG::scaling 1e-150: all the ranks are correct 1
+R3MG::scaling 1e150: all the ranks are correct 1
+R3MG::scaling 1e-300: all the ranks are correct 1
+R3MG::nearly dependent columns: rank = 2, with tolerance 1e-8 = 1
+R3MG::Exception ExcMessage
+R3MG::  The rank of a matrix with entries that are not finite is not defined.

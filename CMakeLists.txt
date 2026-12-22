@@ -44,19 +44,24 @@ find_package(Boost 1.70 REQUIRED)
 message(STATUS "Found Boost ${Boost_VERSION} in ${Boost_INCLUDE_DIRS}")
 
 #
-# The library target. For now, all of R3MG-C is header-only, so the target is
-# an INTERFACE library carrying the include directories, the C++ standard,
-# and the dependency on Boost. It will become a compiled library (with
-# explicit instantiations for dim = 1, 2, 3) once non-template code is added.
+# The library target. The classes that are not templates are compiled. The
+# templated ones are still header-only.
 #
-add_library(r3mgc INTERFACE)
+add_library(r3mgc
+  source/lac/coo_matrix.cc
+  source/lac/full_matrix.cc
+  source/lac/sparse_matrix.cc
+  source/lac/sparsity_pattern.cc)
 add_library(R3MGC::r3mgc ALIAS r3mgc)
 
-target_include_directories(r3mgc INTERFACE
+target_include_directories(r3mgc PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
-target_compile_features(r3mgc INTERFACE cxx_std_17)
-target_link_libraries(r3mgc INTERFACE Boost::headers)
+target_compile_features(r3mgc PUBLIC cxx_std_17)
+target_compile_options(r3mgc PRIVATE
+  $<$<OR:$<CXX_COMPILER_ID:GNU>,$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>>:
+    -Wall -Wextra -Wpedantic>)
+target_link_libraries(r3mgc PUBLIC Boost::headers)
 
 #
 # Tests.
