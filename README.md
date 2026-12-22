@@ -17,7 +17,7 @@ MATLAB, Python, ...).
 |------|----------------------------------------------------------|--------|
 | 1    | Project skeleton, `Point`, `BoundingBox`, R-tree wrapper | done   |
 | 2    | R-tree hierarchy (agglomerates + parent/children)        | done   |
-| 3    | Lagrange `Q^p` basis on boxes                            |        |
+| 3    | Lagrange `Q^p` basis on boxes                            | done   |
 | 4    | Sparse matrices, COO / Matrix Market output              |        |
 | 5    | Point-based transfers                                    |        |
 | 6    | Cell-based transfers                                     |        |
@@ -29,6 +29,7 @@ MATLAB, Python, ...).
 ```
 include/r3mgc/base/            Point, BoundingBox, ArrayView, exceptions, index types
 include/r3mgc/boost_adaptors/  Boost.Geometry traits for Point and BoundingBox
+include/r3mgc/fe/              Gauss-Lobatto points, Lagrange basis of the coarse spaces
 include/r3mgc/rtree/           R-tree construction, traversal, agglomeration hierarchy
 tests/<module>/                deal.II-style tests: <name>.cc + <name>.output
 cmake/                         test pickup macro and test driver

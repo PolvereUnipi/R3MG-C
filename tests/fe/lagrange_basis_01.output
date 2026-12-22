@@ -1,0 +1,106 @@
+R3MG:1d:p0::n_dofs_per_cell = 1, ok: 1
+R3MG:1d:p0::numbering: 1
+R3MG:1d:p0::delta property: 1
+R3MG:1d:p0::partition of unity: 1
+R3MG:1d:p0::polynomial reproduction: 1
+R3MG:1d:p0::shape_values == shape_value: 1
+R3MG:1d:p1::n_dofs_per_cell = 2, ok: 1
+R3MG:1d:p1::numbering: 1
+R3MG:1d:p1::delta property: 1
+R3MG:1d:p1::partition of unity: 1
+R3MG:1d:p1::polynomial reproduction: 1
+R3MG:1d:p1::shape_values == shape_value: 1
+R3MG:1d:p2::n_dofs_per_cell = 3, ok: 1
+R3MG:1d:p2::numbering: 1
+R3MG:1d:p2::delta property: 1
+R3MG:1d:p2::partition of unity: 1
+R3MG:1d:p2::polynomial reproduction: 1
+R3MG:1d:p2::shape_values == shape_value: 1
+R3MG:1d:p3::n_dofs_per_cell = 4, ok: 1
+R3MG:1d:p3::numbering: 1
+R3MG:1d:p3::delta property: 1
+R3MG:1d:p3::partition of unity: 1
+R3MG:1d:p3::polynomial reproduction: 1
+R3MG:1d:p3::shape_values == shape_value: 1
+R3MG:1d:p4::n_dofs_per_cell = 5, ok: 1
+R3MG:1d:p4::numbering: 1
+R3MG:1d:p4::delta property: 1
+R3MG:1d:p4::partition of unity: 1
+R3MG:1d:p4::polynomial reproduction: 1
+R3MG:1d:p4::shape_values == shape_value: 1
+R3MG:2d:p0::n_dofs_per_cell = 1, ok: 1
+R3MG:2d:p0::numbering: 1
+R3MG:2d:p0::delta property: 1
+R3MG:2d:p0::partition of unity: 1
+R3MG:2d:p0::polynomial reproduction: 1
+R3MG:2d:p0::shape_values == shape_value: 1
+R3MG:2d:p1::n_dofs_per_cell = 4, ok: 1
+R3MG:2d:p1::numbering: 1
+R3MG:2d:p1::delta property: 1
+R3MG:2d:p1::partition of unity: 1
+R3MG:2d:p1::polynomial reproduction: 1
+R3MG:2d:p1::shape_values == shape_value: 1
+R3MG:2d:p2::n_dofs_per_cell = 9, ok: 1
+R3MG:2d:p2::numbering: 1
+R3MG:2d:p2::delta property: 1
+R3MG:2d:p2::partition of unity: 1
+R3MG:2d:p2::polynomial reproduction: 1
+R3MG:2d:p2::shape_values == shape_value: 1
+R3MG:2d:p3::n_dofs_per_cell = 16, ok: 1
+R3MG:2d:p3::numbering: 1
+R3MG:2d:p3::delta property: 1
+R3MG:2d:p3::partition of unity: 1
+R3MG:2d:p3::polynomial reproduction: 1
+R3MG:2d:p3::shape_values == shape_value: 1
+R3MG:2d:p4::n_dofs_per_cell = 25, ok: 1
+R3MG:2d:p4::numbering: 1
+R3MG:2d:p4::delta property: 1
+R3MG:2d:p4::partition of unity: 1
+R3MG:2d:p4::polynomial reproduction: 1
+R3MG:2d:p4::shape_values == shape_value: 1
+R3MG:3d:p0::n_dofs_per_cell = 1, ok: 1
+R3MG:3d:p0::numbering: 1
+R3MG:3d:p0::delta property: 1
+R3MG:3d:p0::partition of unity: 1
+R3MG:3d:p0::polynomial reproduction: 1
+R3MG:3d:p0::shape_values == shape_value: 1
+R3MG:3d:p1::n_dofs_per_cell = 8, ok: 1
+R3MG:3d:p1::numbering: 1
+R3MG:3d:p1::delta property: 1
+R3MG:3d:p1::partition of unity: 1
+R3MG:3d:p1::polynomial reproduction: 1
+R3MG:3d:p1::shape_values == shape_value: 1
+R3MG:3d:p2::n_dofs_per_cell = 27, ok: 1
+R3MG:3d:p2::numbering: 1
+R3MG:3d:p2::delta property: 1
+R3MG:3d:p2::partition of unity: 1
+R3MG:3d:p2::polynomial reproduction: 1
+R3MG:3d:p2::shape_values == shape_value: 1
+R3MG:3d:p3::n_dofs_per_cell = 64, ok: 1
+R3MG:3d:p3::numbering: 1
+R3MG:3d:p3::delta property: 1
+R3MG:3d:p3::partition of unity: 1
+R3MG:3d:p3::polynomial reproduction: 1
+R3MG:3d:p3::shape_values == shape_value: 1
+R3MG:3d:p4::n_dofs_per_cell = 125, ok: 1
+R3MG:3d:p4::numbering: 1
+R3MG:3d:p4::delta property: 1
+R3MG:3d:p4::partition of unity: 1
+R3MG:3d:p4::polynomial reproduction: 1
+R3MG:3d:p4::shape_values == shape_value: 1
+R3MG:support points 2d p3::0: 0 0
+R3MG:support points 2d p3::1: 0.276393 0
+R3MG:support points 2d p3::2: 0.723607 0
+R3MG:support points 2d p3::3: 1 0
+R3MG:support points 2d p3::4: 0 0.276393
+R3MG:support points 2d p3::5: 0.276393 0.276393
+R3MG:support points 2d p3::6: 0.723607 0.276393
+R3MG:support points 2d p3::7: 1 0.276393
+R3MG:support points 2d p3::8: 0 0.723607
+R3MG:support points 2d p3::9: 0.276393 0.723607
+R3MG:support points 2d p3::10: 0.723607 0.723607
+R3MG:support points 2d p3::11: 1 0.723607
+R3MG:support points 2d p3::12: 0 1
+R3MG:support points 2d p3::13: 0.276393 1
+R3MG:support points 2d p3::14: 0.723607 1
+R3MG:support points 2d p3::15: 1 1
