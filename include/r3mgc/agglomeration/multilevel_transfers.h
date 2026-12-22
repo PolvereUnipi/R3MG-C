@@ -27,6 +27,7 @@
 
 #include <r3mgc/lac/sparse_matrix.h>
 
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -47,7 +48,9 @@ struct MultilevelTransfers
    * The prolongation matrices between consecutive levels: the l-th one goes
    * from the coarse space l to the next finer one. The last matrix goes to the
    * space of the user, and its rows are in the numbering of the user. The
-   * restrictions are the transposes. Use make_coo_matrix() to export them.
+   * restrictions are the transposes. Use make_coo_matrix() to export them, and
+   * build_composite_prolongations() for the matrices that go directly from
+   * each coarse space to the one of the user.
    */
   std::vector<SparseMatrix> prolongations;
 
@@ -108,6 +111,25 @@ build_multilevel_transfers(const HierarchyType           &hierarchy,
                            const types::global_dof_index  n_fine_dofs,
                            const unsigned int             n_components,
                            const FineNodesGetter         &get_fine_nodes);
+
+
+
+/**
+ * Build the composite prolongation matrices: the l-th one goes from the coarse
+ * space l directly to the space of the user. They are not needed by solvers
+ * that go through the levels one by one, and they need more memory than the
+ * consecutive ones, since all of them have one row per fine degree of freedom.
+ *
+ * They are the products of the consecutive prolongations, from the level l to
+ * the finest one. The last matrix is a copy of the last consecutive one.
+ *
+ * Since a coarse space is contained in the next one on each agglomerate, an
+ * entry is also, up to round-off, the value of a function of the space l at a
+ * fine support point.
+ */
+template <int dim>
+std::vector<SparseMatrix>
+build_composite_prolongations(const MultilevelTransfers<dim> &transfers);
 
 
 
@@ -223,6 +245,18 @@ build_multilevel_transfers(const HierarchyType           &hierarchy,
     }
 
   return transfers;
+}
+
+
+
+template <int dim>
+std::vector<SparseMatrix>
+build_composite_prolongations(const MultilevelTransfers<dim> &transfers)
+{
+  std::vector<SparseMatrix> composite = transfers.prolongations;
+  for (std::size_t l = composite.size(); l-- > 1;)
+    composite[l].mmult(composite[l - 1], transfers.prolongations[l - 1]);
+  return composite;
 }
 
 R3MGC_NAMESPACE_CLOSE

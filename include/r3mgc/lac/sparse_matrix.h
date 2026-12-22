@@ -103,6 +103,20 @@ public:
       const types::global_dof_index col,
       const double                  value);
 
+  /**
+   * Compute the product @p C = A*B, where A is this matrix. The size and the
+   * sparsity pattern of @p C are set by this function, and its previous
+   * content is lost. The name and the order of the arguments are those of
+   * deal.II.
+   *
+   * The pattern of @p C has an entry (i,j) if, for some k, (i,k) is in the
+   * pattern of A and (k,j) in the one of B, whatever their values are.
+   *
+   * An exception is thrown, also in release mode, if the sizes do not match.
+   */
+  void
+  mmult(SparseMatrix &C, const SparseMatrix &B) const;
+
 private:
   /**
    * The positions of the entries.
@@ -211,6 +225,36 @@ SparseMatrix::add(const types::global_dof_index row,
                                std::to_string(col) +
                                ") is not part of the sparsity pattern."));
   values[position] += value;
+}
+
+
+
+inline void
+SparseMatrix::mmult(SparseMatrix &C, const SparseMatrix &B) const
+{
+  R3MGC_AssertThrow(n() == B.m(), ExcDimensionMismatch(n(), B.m()));
+
+  DynamicSparsityPattern dynamic_pattern(m(), B.n());
+  for (types::global_dof_index i = 0; i < m(); ++i)
+    for (const auto k : pattern.row(i))
+      dynamic_pattern.add_entries(i, B.pattern.row(k));
+
+  // Do not write into C before the end: it could be one of the two factors.
+  SparseMatrix product{SparsityPattern(dynamic_pattern)};
+  for (types::global_dof_index i = 0; i < m(); ++i)
+    {
+      const auto columns_a = pattern.row(i);
+      for (std::size_t p = 0; p < columns_a.size(); ++p)
+        {
+          const double a         = values[pattern.row_start(i) + p];
+          const auto   k         = columns_a[p];
+          const auto   columns_b = B.pattern.row(k);
+          for (std::size_t q = 0; q < columns_b.size(); ++q)
+            product.values[product.pattern.find(i, columns_b[q])] +=
+              a * B.values[B.pattern.row_start(k) + q];
+        }
+    }
+  C = std::move(product);
 }
 
 

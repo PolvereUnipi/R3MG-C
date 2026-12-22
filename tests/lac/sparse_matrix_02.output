@@ -1,0 +1,8 @@
+R3MG::20 x 12, 96 entries, correct: 1
+R3MG::15 x 12, 77 entries, correct: 1
+R3MG::result in the left factor: 1
+R3MG::result in the right factor: 1
+R3MG::square: 1
+R3MG::3 x 4, 0 entries
+R3MG::Exception ExcDimensionMismatch
+R3MG::  Dimension 12 not equal to 20.

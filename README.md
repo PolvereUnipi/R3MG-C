@@ -21,7 +21,7 @@ MATLAB, Python, ...).
 | 4    | Sparse matrices, COO / Matrix Market output              | done   |
 | 5    | Point-based transfers                                    | done   |
 | 6    | Cell-based transfers (continuous and discontinuous)      | done   |
-| 7    | Composite transfers, multi-component tests               |        |
+| 7    | Composite transfers, multi-component tests               | done   |
 | 8    | Continuous integration                                   |        |
 
 ## Layout

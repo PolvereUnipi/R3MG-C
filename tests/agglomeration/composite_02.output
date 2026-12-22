@@ -1,0 +1,8 @@
+R3MG::continuous, 2d, components 1, degrees 2 3, sizes 5329x18 5329x144: pattern 1, values 1, last 1
+R3MG::discontinuous, 2d, components 1, degrees 2 3, sizes 9216x18 9216x144: pattern 1, values 1, last 1
+R3MG::continuous, 2d, components 2, degrees 0 2, sizes 4802x4 4802x162: pattern 1, values 1, last 1
+R3MG::discontinuous, 2d, components 2, degrees 0 2, sizes 10368x4 10368x162: pattern 1, values 1, last 1
+R3MG::continuous, 3d, components 3, degrees 1 1, sizes 3000x48 3000x288: pattern 1, values 1, last 1
+R3MG::discontinuous, 3d, components 3, degrees 1 1, sizes 17496x48 17496x288: pattern 1, values 1, last 1
+R3MG::points, 2d, components 3, degrees 1 1 2, sizes 12675x24 12675x108 12675x1809: pattern 1, values 1, last 1
+R3MG::points, 2d, components 1, degrees 2, sizes 4225x603: pattern 1, values 1, last 1
