@@ -11,9 +11,9 @@
 // -----------------------------------------------------------------------------
 
 // Test the conversion of a SparseMatrix to COO format, and the Matrix Market
-// writer: the text of a small file, with an entry equal to zero and an empty
-// row, values that must be read back exactly, a stream with unusual formatting
-// and a locale with a decimal comma, and the error cases.
+// writer: an entry equal to zero, which is not exported, and an empty row, the
+// text of a small file, values that must be read back exactly, a stream with
+// unusual formatting and a locale with a decimal comma, and the error cases.
 
 #include <r3mgc/lac/coo_matrix.h>
 #include <r3mgc/lac/sparse_matrix.h>
@@ -82,7 +82,7 @@ main()
   matrix.add(0, 0, 0.5);
   matrix.add(0, 1999, -0.25);
   matrix.add(2, 0, 1234.5);
-  matrix.add(2, 5, 1e-20); // and (2,1) is zero
+  matrix.add(2, 5, 1e-20); // small, but not zero; (2,1) is zero
 
   const COOMatrix coo = make_coo_matrix(matrix);
   r3mglog << coo.n_rows << " x " << coo.n_cols << std::endl;
@@ -91,7 +91,7 @@ main()
     r3mglog << " (" << coo.row_indices[k] << ',' << coo.col_indices[k] << ')';
   r3mglog << std::endl;
   r3mglog << "values correct: "
-          << (coo.values == std::vector<double>{0.5, -0.25, 1234.5, 0., 1e-20})
+          << (coo.values == std::vector<double>{0.5, -0.25, 1234.5, 1e-20})
           << std::endl;
 
   std::ostringstream plain;

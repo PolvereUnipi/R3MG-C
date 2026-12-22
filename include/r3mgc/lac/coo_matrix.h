@@ -15,10 +15,15 @@
 
 #include <r3mgc/base/config.h>
 
+#include <r3mgc/base/exceptions.h>
 #include <r3mgc/base/types.h>
 
 #include <r3mgc/lac/sparse_matrix.h>
 
+#include <algorithm>
+#include <ios>
+#include <limits>
+#include <locale>
 #include <ostream>
 #include <vector>
 
@@ -68,12 +73,13 @@ struct COOMatrix
  * Convert @p matrix to COO format. The entries are sorted by row and then by
  * column, and no position is repeated.
  *
- * All the entries of the sparsity pattern are exported, also the ones whose
- * value is zero (e.g., because a fine support point is at a node of the coarse
- * basis). Hence the structure of the result only depends on the
- * agglomeration, and not on round-off.
+ * The entries of the sparsity pattern whose value is exactly zero are not
+ * exported. They are common: at a fine support point on the boundary of the
+ * box of its agglomerate, many coarse basis functions vanish. On structured
+ * meshes they can be more than half of the entries. Entries that are only
+ * small are always kept, so that the matrix does not change.
  */
-COOMatrix
+inline COOMatrix
 make_coo_matrix(const SparseMatrix &matrix);
 
 
@@ -91,8 +97,79 @@ make_coo_matrix(const SparseMatrix &matrix);
  * @p matrix have different sizes, or if writing fails (e.g., because the disk
  * is full, or because the file could not be opened).
  */
-void
+inline void
 write_matrix_market(const COOMatrix &matrix, std::ostream &out);
+
+
+/* ------------------------- Inline functions ------------------------------ */
+
+inline COOMatrix
+make_coo_matrix(const SparseMatrix &matrix)
+{
+  const SparsityPattern &pattern = matrix.get_sparsity_pattern();
+  const auto             values  = matrix.get_values();
+
+  COOMatrix coo;
+  coo.n_rows = matrix.m();
+  coo.n_cols = matrix.n();
+
+  const std::size_t n_entries =
+    values.size() - std::count(values.begin(), values.end(), 0.);
+  coo.row_indices.reserve(n_entries);
+  coo.col_indices.reserve(n_entries);
+  coo.values.reserve(n_entries);
+
+  std::size_t position = 0;
+  for (types::global_dof_index i = 0; i < matrix.m(); ++i)
+    for (const types::global_dof_index j : pattern.row(i))
+      {
+        const double value = values[position++];
+        if (value != 0.)
+          {
+            coo.row_indices.push_back(i);
+            coo.col_indices.push_back(j);
+            coo.values.push_back(value);
+          }
+      }
+
+  return coo;
+}
+
+
+
+inline void
+write_matrix_market(const COOMatrix &matrix, std::ostream &out)
+{
+  R3MGC_AssertThrow(matrix.row_indices.size() == matrix.values.size(),
+                    ExcDimensionMismatch(matrix.row_indices.size(),
+                                         matrix.values.size()));
+  R3MGC_AssertThrow(matrix.col_indices.size() == matrix.values.size(),
+                    ExcDimensionMismatch(matrix.col_indices.size(),
+                                         matrix.values.size()));
+
+  // A locale can change the decimal separator or group the digits, and the
+  // file would not be readable: always use the "C" one.
+  const std::locale        old_locale = out.imbue(std::locale::classic());
+  const std::ios::fmtflags old_flags  = out.flags(std::ios::dec);
+  const std::streamsize    old_precision =
+    out.precision(std::numeric_limits<double>::max_digits10);
+
+  out << "%%MatrixMarket matrix coordinate real general\n"
+      << matrix.n_rows << ' ' << matrix.n_cols << ' ' << matrix.values.size()
+      << '\n';
+  for (std::size_t k = 0; k < matrix.values.size(); ++k)
+    out << matrix.row_indices[k] + 1 << ' ' << matrix.col_indices[k] + 1 << ' '
+        << matrix.values[k] << '\n';
+  out.flush();
+
+  out.precision(old_precision);
+  out.flags(old_flags);
+  out.imbue(old_locale);
+
+  R3MGC_AssertThrow(out.good(),
+                    ExcMessage("Writing the matrix in Matrix Market format "
+                               "failed."));
+}
 
 R3MGC_NAMESPACE_CLOSE
 
