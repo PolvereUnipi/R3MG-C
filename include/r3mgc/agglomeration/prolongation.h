@@ -56,7 +56,7 @@ namespace AdmissibilityExceptions
     ExcDegenerateBox,
     std::string,
     << "The hierarchy is not admissible: the bounding box of " << arg1
-    << " is degenerate. Increase the minimum number of children m of the "
+    << " is degenerate. Increase the numbers of children m and M of the "
        "R-tree, or skip its leaf level.");
 
   /**
@@ -69,7 +69,7 @@ namespace AdmissibilityExceptions
     unsigned int,
     << "The hierarchy is not admissible: " << arg1 << " owns " << arg2
     << " fine support points, but " << arg3
-    << " are needed. Increase the minimum number of children m of the R-tree, "
+    << " are needed. Increase the numbers of children m and M of the R-tree, "
        "skip its leaf level, or decrease the coarse degree.");
 
   /**

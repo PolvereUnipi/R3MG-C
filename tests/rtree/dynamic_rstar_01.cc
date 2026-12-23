@@ -17,7 +17,9 @@
 // dimensions.
 //
 // Also check that every node, except for the root, has between m and M
-// children. The number of leaf nodes depends on M, and not on m.
+// children, and that the packing fills the nodes: k levels above the entities
+// there are n/M^k nodes, rounded up, and at most two of them do not contain M^k
+// entities. These ones contain at least m*M^(k-1) entities.
 
 #include <r3mgc/base/bounding_box.h>
 #include <r3mgc/base/point.h>
@@ -98,6 +100,36 @@ is_within_bounds(const HierarchyType &hierarchy,
 
 
 
+template <typename HierarchyType>
+bool
+is_full(const HierarchyType &hierarchy,
+        const unsigned int   m,
+        const unsigned int   M)
+{
+  const types::global_cell_index n    = hierarchy.n_leaves();
+  types::global_cell_index       size = M;
+  for (unsigned int level = hierarchy.n_levels() - 1; level > 0; --level)
+    {
+      if (hierarchy.n_nodes(level) != (n + size - 1) / size)
+        return false;
+
+      unsigned int n_not_full = 0;
+      for (types::global_cell_index k = 0; k < hierarchy.n_nodes(level); ++k)
+        {
+          const auto n_entities = hierarchy.agglomerate(level, k).size();
+          n_not_full += (n_entities != size);
+          if (n_entities < m * (size / M))
+            return false;
+        }
+      if (n_not_full > 2)
+        return false;
+      size *= M;
+    }
+  return true;
+}
+
+
+
 template <unsigned int m, unsigned int M, int dim>
 void
 test(const unsigned int n)
@@ -132,6 +164,7 @@ test(const unsigned int n)
           << b.n_nodes(b.n_levels() - 1) << " leaf nodes, equal "
           << are_equal(a, b) << ' ' << are_equal(c, d) << ", within bounds "
           << is_within_bounds(b, m, M) << ' ' << is_within_bounds(d, m, M)
+          << ", full nodes " << is_full(b, m, M) << ' ' << is_full(d, m, M)
           << std::endl;
 }
 

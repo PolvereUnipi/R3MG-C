@@ -20,10 +20,21 @@ argument, and `M = 2m` if it is not given: `AgglomerationParameters(3, 1, 4)` us
 `m = 4` and `M = 8`. An exception is thrown if `m` is zero, or if `M` is smaller than
 `2m`.
 
-The nodes are filled as much as possible. Therefore `M` determines how many
-agglomerates there are, and their typical size, while `m` is only a lower bound for the
-smallest ones. To have larger agglomerates, increase `M`, or increase `m` without giving
-`M`.
+- **`M` determines the number of agglomerates, and the size of most of them.** The nodes
+  are filled completely, when possible: on the last level of the tree a full node
+  contains `M` cells (or points, if the agglomeration is point-based), on the level above
+  M<sup>2</sup>, then M<sup>3</sup>, and so on. With `n` cells, these levels have n/M,
+  n/M<sup>2</sup>, n/M<sup>3</sup>, ... nodes, rounded up. Since the last level is not used
+  by default, the finest agglomerates contain M<sup>2</sup> cells, and every coarser level
+  has `M` times fewer agglomerates.
+- **`m` guarantees the size of the smallest agglomerates.** If `n` is not a multiple of
+  these sizes, some cells are left, and at most two nodes on every level are not full.
+  They still have at least `m` children, so that on the finest level that is used by
+  default every agglomerate contains at least `m * M` cells. This is important: a single
+  agglomerate with too few support points is enough for the hierarchy to be rejected.
+
+The best guarantee for a given `M` is `m = M/2`, i.e., the default `M = 2m`: even the
+smallest agglomerates are at least half full. For larger agglomerates, increase both.
 
 | Case | First choice, with `M = 2m` |
 |---|---|
@@ -51,9 +62,9 @@ which level, has the problem.
 
 | Exception | Meaning | What to do |
 |---|---|---|
-| `ExcTooFewPoints` | an agglomerate has fewer support points than coarse functions | increase `m`, or reduce the coarse degree |
-| `ExcRankDeficient`, `ExcZeroBasisFunction` | the support points of an agglomerate are in positions that do not determine the coarse functions, e.g., all on a diagonal of the box | increase `m`, or reduce the coarse degree |
-| `ExcDegenerateBox` | a box is flat, since its points are aligned | increase `m`, or use the coarse degree 0 |
+| `ExcTooFewPoints` | an agglomerate has fewer support points than coarse functions | increase `m` and `M`, or reduce the coarse degree |
+| `ExcRankDeficient`, `ExcZeroBasisFunction` | the support points of an agglomerate are in positions that do not determine the coarse functions, e.g., all on a diagonal of the box | increase `m` and `M`, or reduce the coarse degree |
+| `ExcDegenerateBox` | a box is flat, since its points are aligned | increase `m` and `M`, or use the coarse degree 0 |
 | `ExcMessage`, `ExcDimensionMismatch`, `ExcIndexRange` | the input is not consistent, or the problem is too small for the number of levels | read the message |
 
 Without the checks of the first two rows of the table, the coarse matrix

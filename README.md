@@ -223,19 +223,22 @@ for the matrices that go directly from each level to the finest one.
 
 The parameters are the number of levels, the degree p' of the coarse functions, and
 `m` and `M`, the minimum and the maximum number of children of the nodes of the
-R\*-tree. The size of the agglomerates is determined by `M`, while `m` is a lower bound
-for the smallest ones. `M` cannot be smaller than `2m`. If you do not give it, it is
-`2m`, so that a larger `m` gives larger agglomerates.
+R\*-tree. `M` cannot be smaller than `2m`, and it is `2m` if you do not give it.
+
+`M` determines the number of agglomerates and the size of most of them: the finest
+ones contain M<sup>2</sup> cells (or points), and every coarser level has `M` times fewer
+agglomerates. `m` guarantees that no agglomerate is too small: the finest ones contain at
+least `m * M` cells.
 
 - Do not use a coarse degree larger than the degree of your elements.
 - Do not increase the degree towards coarser levels.
-- Do not use a small `m` with a high coarse degree or in three dimensions, since every
-  agglomerate needs enough support points. Start with `m = 2` in two dimensions, and
-  with `m = 4` in three.
+- Do not use small `m` and `M` with a high coarse degree or in three dimensions, since every
+  agglomerate needs enough support points. Start with `m = 2` and `M = 4` in two
+  dimensions, and with `m = 4` and `M = 8` in three.
 
 If the parameters are not suitable, the library throws an exception that explains
 the problem, and does not return any matrix. In most cases, the solution is to
-increase `m`. See [Parameters and exceptions](doc/parameters.md).
+increase `m` and `M`. See [Parameters and exceptions](doc/parameters.md).
 
 ## Examples and documentation
 
