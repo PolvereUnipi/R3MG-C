@@ -51,7 +51,7 @@ In production, compile with optimization and with `NDEBUG` defined, as
 
 ## Usage
 
-You describe the mesh (section 1) and the degrees of freedom (section 2), taking the
+Describe the mesh (section 1) and the degrees of freedom (section 2), taking the
 boundary conditions into account (section 3). The library returns the prolongation
 matrices (section 4), which depend on a few parameters (section 5).
 
