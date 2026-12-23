@@ -21,6 +21,9 @@
 
 #include <r3mgc/fe/gauss_lobatto.h>
 
+#include <cmath>
+#include <limits>
+#include <string>
 #include <vector>
 
 R3MGC_NAMESPACE_OPEN
@@ -62,6 +65,10 @@ public:
    * Build the basis of degree @p degree. The nodes and the normalization of
    * the 1D polynomials are computed here, once, so that evaluations are
    * cheap.
+   *
+   * An exception is thrown, also in release mode, if the degree is so high that
+   * the normalization underflows. This only happens for degrees of several
+   * hundreds. deal.II has the same check, but only in debug mode.
    */
   explicit LagrangeBasis(const unsigned int degree);
 
@@ -157,6 +164,13 @@ inline LagrangeBasis<dim>::LagrangeBasis(const unsigned int degree)
       for (unsigned int k = 0; k < n_nodes; ++k)
         if (k != j)
           denominator *= nodes[j] - nodes[k];
+
+      // The product becomes smaller and smaller as the degree increases.
+      R3MGC_AssertThrow(
+        std::abs(denominator) > std::numeric_limits<double>::min(),
+        ExcMessage("The polynomial degree " + std::to_string(degree) +
+                   " is too high: underflow in the computation of the "
+                   "denominators of the Lagrange polynomials."));
       weights[j] = 1. / denominator;
     }
 
