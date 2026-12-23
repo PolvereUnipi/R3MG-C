@@ -225,11 +225,6 @@ The parameters are the number of levels, the degree p' of the coarse functions, 
 `m` and `M`, the minimum and the maximum number of children of the nodes of the
 R\*-tree. `M` cannot be smaller than `2m`, and it is `2m` if you do not give it.
 
-`M` determines the number of agglomerates and the size of most of them: the finest
-ones contain M<sup>2</sup> cells (or points), and every coarser level has `M` times fewer
-agglomerates. `m` guarantees that no agglomerate is too small: the finest ones contain at
-least `m * M` cells.
-
 - Do not use a coarse degree larger than the degree of your elements.
 - Do not increase the degree towards coarser levels.
 - Do not use small `m` and `M` with a high coarse degree or in three dimensions, since every

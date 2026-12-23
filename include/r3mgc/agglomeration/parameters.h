@@ -113,22 +113,13 @@ struct AgglomerationParameters
 
   /**
    * The minimum number of children of the nodes of the R*-tree, except for the
-   * root. It guarantees the size of the smallest agglomerates. When the number
-   * of entities is not a multiple of the sizes of the full nodes, see #rtree_M,
-   * at most two nodes on every level are not full. If the full ones have
-   * rtree_M^k entities, these have at least rtree_m*rtree_M^(k-1). One
-   * agglomerate with too few support points is enough for the hierarchy to be
-   * rejected, so the largest value, rtree_M/2, is the safest one.
+   * root.
    */
   unsigned int rtree_m;
 
   /**
-   * The maximum number of children of the nodes of the R*-tree. It determines
-   * the number of agglomerates and the size of most of them, since the tree is
-   * built by packing, which fills the nodes. With n entities (cells or points),
-   * the last level of the tree has n/rtree_M nodes, the one above n/rtree_M^2,
-   * and so on, rounded up, and all of them are full, except for at most two on
-   * every level.
+   * The maximum number of children of the nodes of the R*-tree. It cannot be
+   * smaller than 2*rtree_m.
    */
   unsigned int rtree_M;
 

@@ -14,27 +14,11 @@ on every level, pass a list that starts from the coarsest one, e.g.,
 The degree should not be larger than the one of your elements. The library does not
 know it, and cannot check it.
 
-**The parameters m and M of the R\*-tree.** Every node of the tree has between `m` and
-`M` children (only the root can have fewer). They are the third and the fourth
-argument, and `M = 2m` if it is not given: `AgglomerationParameters(3, 1, 4)` uses
-`m = 4` and `M = 8`. An exception is thrown if `m` is zero, or if `M` is smaller than
-`2m`.
-
-- **`M` determines the number of agglomerates, and the size of most of them.** The nodes
-  are filled completely, when possible: on the last level of the tree a full node
-  contains `M` cells (or points, if the agglomeration is point-based), on the level above
-  M<sup>2</sup>, then M<sup>3</sup>, and so on. With `n` cells, these levels have n/M,
-  n/M<sup>2</sup>, n/M<sup>3</sup>, ... nodes, rounded up. Since the last level is not used
-  by default, the finest agglomerates contain M<sup>2</sup> cells, and every coarser level
-  has `M` times fewer agglomerates.
-- **`m` guarantees the size of the smallest agglomerates.** If `n` is not a multiple of
-  these sizes, some cells are left, and at most two nodes on every level are not full.
-  They still have at least `m` children, so that on the finest level that is used by
-  default every agglomerate contains at least `m * M` cells. This is important: a single
-  agglomerate with too few support points is enough for the hierarchy to be rejected.
-
-The best guarantee for a given `M` is `m = M/2`, i.e., the default `M = 2m`: even the
-smallest agglomerates are at least half full. For larger agglomerates, increase both.
+**The parameters m and M of the R\*-tree.** They are the minimum and the maximum number
+of children of the nodes of the tree (the root can have fewer than `m`). They are the
+third and the fourth argument: `AgglomerationParameters(3, 1, 4, 8)` uses `m = 4` and
+`M = 8`. If `M` is not given, it is `2m`. An exception is thrown if `m` is zero, or if `M`
+is smaller than `2m`.
 
 | Case | First choice, with `M = 2m` |
 |---|---|
