@@ -168,7 +168,7 @@ owners(const MultilevelTransfers<dim> &transfers)
 
 
 
-template <unsigned int rtree_m, int dim>
+template <int dim>
 void
 test_mesh(const unsigned int             n,
           const unsigned int             p,
@@ -178,8 +178,7 @@ test_mesh(const unsigned int             n,
        {FineSpaceType::continuous, FineSpaceType::discontinuous})
     {
       const FineMesh<dim> mesh = make_mesh<dim>(n, p, type);
-      const auto          transfers =
-        build_cell_based_transfers<rtree_m>(mesh, type, parameters);
+      const auto transfers = build_cell_based_transfers(mesh, type, parameters);
 
       r3mglog << dim << "d, fine degree " << p << ", "
               << (type == FineSpaceType::continuous ? "continuous" :
@@ -216,12 +215,12 @@ main()
 {
   initlog();
 
-  test_mesh<2, 1>(300, 2, AgglomerationParameters(4, 1));
-  test_mesh<2, 1>(100, 3, AgglomerationParameters(3, Degrees{1, 2}));
-  test_mesh<2, 2>(12, 1, AgglomerationParameters(3, 0));
-  test_mesh<2, 2>(12, 1, AgglomerationParameters(3, 1));
-  test_mesh<2, 2>(12, 2, AgglomerationParameters(3, Degrees{1, 2}));
-  test_mesh<4, 2>(24, 3, AgglomerationParameters(3, Degrees{2, 3}));
-  test_mesh<4, 3>(9, 1, AgglomerationParameters(3, 1));
-  test_mesh<4, 3>(9, 2, AgglomerationParameters(3, Degrees{1, 2}));
+  test_mesh<1>(300, 2, AgglomerationParameters(4, 1, 2));
+  test_mesh<1>(100, 3, AgglomerationParameters(3, Degrees{1, 2}, 2));
+  test_mesh<2>(12, 1, AgglomerationParameters(3, 0, 2));
+  test_mesh<2>(12, 1, AgglomerationParameters(3, 1, 2));
+  test_mesh<2>(12, 2, AgglomerationParameters(3, Degrees{1, 2}, 2));
+  test_mesh<2>(24, 3, AgglomerationParameters(3, Degrees{2, 3}, 4));
+  test_mesh<3>(9, 1, AgglomerationParameters(3, 1, 4));
+  test_mesh<3>(9, 2, AgglomerationParameters(3, Degrees{1, 2}, 4));
 }

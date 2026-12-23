@@ -161,9 +161,9 @@ main(int argc, char **argv)
 
       // The boundary DoFs are in the matrix, so they are also in the mesh.
       const auto transfers =
-        build_cell_based_transfers<4>(mesh,
-                                      FineSpaceType::continuous,
-                                      AgglomerationParameters(3, 1));
+        build_cell_based_transfers(mesh,
+                                   FineSpaceType::continuous,
+                                   AgglomerationParameters(3, 1, 4));
 
       KSP ksp;
       PC  pc;

@@ -149,24 +149,32 @@ using BoxAndIndex =
  * The order of the template parameters is the opposite of the one of the
  * RTree class, since the leaf type can be deduced from the arguments, and only
  * the @p IndexType usually needs to be specified.
+ *
+ * The node capacity is usually part of the @p IndexType, as in
+ * boost::geometry::index::rstar<M, m>, and @p index can be omitted. If it is
+ * only known at runtime, pass an object of the corresponding type, i.e.,
+ * boost::geometry::index::dynamic_rstar(M, m): the tree is the same.
  */
 template <typename IndexType = boost::geometry::index::linear<16>,
           typename LeafTypeIterator,
           typename IndexableGetter = boost::geometry::index::indexable<
             typename LeafTypeIterator::value_type>>
 RTree<typename LeafTypeIterator::value_type, IndexType, IndexableGetter>
-pack_rtree(const LeafTypeIterator &begin, const LeafTypeIterator &end);
+pack_rtree(const LeafTypeIterator &begin,
+           const LeafTypeIterator &end,
+           const IndexType        &index = IndexType());
 
 /**
  * Build an RTree from all the elements of @p container by packing. The tree
- * stores a copy of the elements.
+ * stores a copy of the elements. See the previous function for @p index.
  */
 template <typename IndexType = boost::geometry::index::linear<16>,
           typename ContainerType,
           typename IndexableGetter = boost::geometry::index::indexable<
             typename ContainerType::value_type>>
 RTree<typename ContainerType::value_type, IndexType, IndexableGetter>
-pack_rtree(const ContainerType &container);
+pack_rtree(const ContainerType &container,
+           const IndexType     &index = IndexType());
 
 
 
@@ -252,13 +260,16 @@ private:
  * @warning The tree stores a reference to @p container, which must outlive
  * the tree and must not be modified while the tree is in use. If the
  * container changes, the tree must be rebuilt.
+ *
+ * See pack_rtree() for @p index.
  */
 template <typename IndexType = boost::geometry::index::linear<16>,
           typename ContainerType>
 RTree<typename ContainerType::size_type,
       IndexType,
       IndexableGetterFromIndices<ContainerType>>
-pack_rtree_of_indices(const ContainerType &container);
+pack_rtree_of_indices(const ContainerType &container,
+                      const IndexType     &index = IndexType());
 
 
 
@@ -502,21 +513,23 @@ template <typename IndexType,
           typename LeafTypeIterator,
           typename IndexableGetter>
 inline RTree<typename LeafTypeIterator::value_type, IndexType, IndexableGetter>
-pack_rtree(const LeafTypeIterator &begin, const LeafTypeIterator &end)
+pack_rtree(const LeafTypeIterator &begin,
+           const LeafTypeIterator &end,
+           const IndexType        &index)
 {
   return RTree<typename LeafTypeIterator::value_type,
                IndexType,
-               IndexableGetter>(begin, end);
+               IndexableGetter>(begin, end, index);
 }
 
 
 
 template <typename IndexType, typename ContainerType, typename IndexableGetter>
 inline RTree<typename ContainerType::value_type, IndexType, IndexableGetter>
-pack_rtree(const ContainerType &container)
+pack_rtree(const ContainerType &container, const IndexType &index)
 {
   return pack_rtree<IndexType, decltype(container.begin()), IndexableGetter>(
-    container.begin(), container.end());
+    container.begin(), container.end(), index);
 }
 
 
@@ -542,7 +555,7 @@ template <typename IndexType, typename ContainerType>
 inline RTree<typename ContainerType::size_type,
              IndexType,
              IndexableGetterFromIndices<ContainerType>>
-pack_rtree_of_indices(const ContainerType &container)
+pack_rtree_of_indices(const ContainerType &container, const IndexType &index)
 {
   // The packing constructor of the Boost R-tree needs a range whose elements
   // can be referenced, so we cannot pass a range of integers generated on
@@ -556,7 +569,7 @@ pack_rtree_of_indices(const ContainerType &container)
                IndexableGetterFromIndices<ContainerType>>(
     indices.begin(),
     indices.end(),
-    IndexType(),
+    index,
     IndexableGetterFromIndices<ContainerType>(container));
 }
 

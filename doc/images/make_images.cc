@@ -451,7 +451,7 @@ void
 draw_agglomeration()
 {
   const FineMesh<2>             mesh = make_grid();
-  const AgglomerationParameters parameters(2, 1);
+  const AgglomerationParameters parameters(2, 1, 2);
   Figure                        figure("agglomeration.svg", 960, 440);
 
   // The agglomerate of every cell is not part of the result of the library:
@@ -464,7 +464,10 @@ draw_agglomeration()
         corners.push_back(mesh.vertices[v]);
       cell_boxes.emplace_back(BoundingBox<2>(corners), k);
     }
-  const auto tree = pack_rtree<boost::geometry::index::rstar<4, 2>>(cell_boxes);
+  const auto tree =
+    pack_rtree(cell_boxes,
+               boost::geometry::index::dynamic_rstar(parameters.rtree_M,
+                                                     parameters.rtree_m));
   const RTreeHierarchy     hierarchy(tree);
   const unsigned int       level = coarsest_tree_level(hierarchy, parameters);
   std::vector<std::string> fill(cell_boxes.size());
@@ -477,9 +480,7 @@ draw_agglomeration()
       return Point<2>(60 + 350 * p[0], 420 - 350 * p[1]);
     };
     const auto transfers =
-      build_cell_based_transfers<2>(mesh,
-                                    FineSpaceType::continuous,
-                                    parameters);
+      build_cell_based_transfers(mesh, FineSpaceType::continuous, parameters);
     figure.text(235, 30, "Cell-based", 18, bold);
     figure.text(235, 52, "the agglomerates are groups of cells", 14, gray);
     draw_cells(figure, map, mesh, fill);
@@ -490,7 +491,7 @@ draw_agglomeration()
       return Point<2>(550 + 350 * p[0], 420 - 350 * p[1]);
     };
     const auto transfers =
-      build_point_based_transfers<2>(mesh.support_points, parameters);
+      build_point_based_transfers(mesh.support_points, parameters);
     figure.text(725, 30, "Point-based", 18, bold);
     figure.text(725, 52, "the agglomerates are groups of points", 14, gray);
     draw_boxes(figure, map, transfers.boxes[0], false);
@@ -509,9 +510,9 @@ draw_prolongations()
 {
   const FineMesh<2> mesh = make_grid();
   const auto        transfers =
-    build_cell_based_transfers<2>(mesh,
-                                  FineSpaceType::continuous,
-                                  AgglomerationParameters(3, 1));
+    build_cell_based_transfers(mesh,
+                               FineSpaceType::continuous,
+                               AgglomerationParameters(3, 1, 2));
   Figure figure("prolongations.svg", 960, 400);
 
   const std::array<std::string, 3> titles = {

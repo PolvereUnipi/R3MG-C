@@ -79,12 +79,12 @@ build(const FineMesh<2> &mesh,
       const bool         allow_too_few_points,
       const bool         skip_leaf_level = true)
 {
-  AgglomerationParameters parameters(n_levels, 2);
+  AgglomerationParameters parameters(n_levels, 2, 2);
   internal::set_allow_too_few_points(parameters, allow_too_few_points);
   parameters.skip_leaf_level = skip_leaf_level;
-  return build_cell_based_transfers<2>(mesh,
-                                       FineSpaceType::continuous,
-                                       parameters);
+  return build_cell_based_transfers(mesh,
+                                    FineSpaceType::continuous,
+                                    parameters);
 }
 
 

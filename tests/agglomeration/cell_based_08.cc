@@ -316,15 +316,15 @@ are_owners_correct(const FineMesh<3>            &mesh,
 
 
 // Three levels, with the same degree on the two coarse ones.
-template <unsigned int rtree_m>
 void
 test(const std::string  &name,
      const FineMesh<3>  &mesh,
      const FineSpaceType type,
-     const unsigned int  coarse_degree)
+     const unsigned int  coarse_degree,
+     const unsigned int  rtree_m)
 {
-  const auto transfers = build_cell_based_transfers<rtree_m>(
-    mesh, type, AgglomerationParameters(3, coarse_degree));
+  const auto transfers = build_cell_based_transfers(
+    mesh, type, AgglomerationParameters(3, coarse_degree, rtree_m));
 
   r3mglog << name
           << (type == FineSpaceType::continuous ? ", continuous" :
@@ -350,24 +350,26 @@ main()
 
   {
     const auto mesh = make_tetrahedra(12, 1, continuous);
-    test<4>("tetrahedra P^1", mesh, continuous, 0);
-    test<10>("tetrahedra P^1", mesh, continuous, 1);
-    check_throw(test<4>("tetrahedra P^1", mesh, continuous, 1));
+    test("tetrahedra P^1", mesh, continuous, 0, 4);
+    test("tetrahedra P^1", mesh, continuous, 1, 10);
+    check_throw(test("tetrahedra P^1", mesh, continuous, 1, 4));
   }
   {
     const auto mesh = make_tetrahedra(8, 2, continuous);
-    test<4>("tetrahedra P^2", mesh, continuous, 1);
-    test<6>("tetrahedra P^2", mesh, continuous, 2);
+    test("tetrahedra P^2", mesh, continuous, 1, 4);
+    test("tetrahedra P^2", mesh, continuous, 2, 6);
   }
-  test<4>("tetrahedra P^1",
-          make_tetrahedra(8, 1, discontinuous),
-          discontinuous,
-          1);
-  test<4>("tetrahedra P^2",
-          make_tetrahedra(8, 2, discontinuous),
-          discontinuous,
-          2);
+  test("tetrahedra P^1",
+       make_tetrahedra(8, 1, discontinuous),
+       discontinuous,
+       1,
+       4);
+  test("tetrahedra P^2",
+       make_tetrahedra(8, 2, discontinuous),
+       discontinuous,
+       2,
+       4);
 
   for (const auto type : {continuous, discontinuous})
-    test<4>("mixed cells", make_mixed_mesh(9, type), type, 1);
+    test("mixed cells", make_mixed_mesh(9, type), type, 1, 4);
 }

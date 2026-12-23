@@ -16,7 +16,9 @@
 #include <r3mgc/base/config.h>
 
 #include <r3mgc/base/exceptions.h>
+#include <r3mgc/base/types.h>
 
+#include <string>
 #include <vector>
 
 R3MGC_NAMESPACE_OPEN
@@ -42,6 +44,14 @@ namespace internal
   inline void
   set_allow_too_few_points(AgglomerationParameters &parameters,
                            const bool               allow);
+
+  /**
+   * Throw an exception, also in release mode, if there is no R-tree whose nodes
+   * have between @p rtree_m and @p rtree_M children.
+   */
+  inline void
+  check_rtree_parameters(const unsigned int rtree_m,
+                         const unsigned int rtree_M);
 } // namespace internal
 
 
@@ -50,18 +60,23 @@ namespace internal
  * The parameters that define the multilevel hierarchy to be extracted from an
  * R-tree, and the tolerances of the checks on it.
  *
- * The minimum and maximum number of children of the nodes of the tree are not
- * here: in Boost they are part of the type of the tree, so they are template
- * arguments of the functions that build the transfers.
+ * For example, three levels, bilinear coarse functions, and between 4 and 8
+ * children for every node of the tree:
+ * @code
+ * const AgglomerationParameters parameters(3, 1, 4, 8);
+ * @endcode
  */
 struct AgglomerationParameters
 {
   /**
    * Use the same polynomial degree, @p coarse_degree, on all the coarse levels.
-   * See the other constructor for the meaning of @p n_levels.
+   * See the other constructor for the meaning of the other arguments.
    */
-  AgglomerationParameters(const unsigned int n_levels,
-                          const unsigned int coarse_degree);
+  AgglomerationParameters(
+    const unsigned int n_levels,
+    const unsigned int coarse_degree,
+    const unsigned int rtree_m,
+    const unsigned int rtree_M = numbers::invalid_unsigned_int);
 
   /**
    * Build a hierarchy of @p n_levels levels, where the finest one, i.e., the
@@ -72,12 +87,19 @@ struct AgglomerationParameters
    * starting from the coarsest one. Degrees must not increase towards coarser
    * levels, otherwise the coarser space is not contained in the finer one.
    *
+   * Every node of the R*-tree has between @p rtree_m and @p rtree_M children,
+   * with 1 <= rtree_m <= rtree_M/2. Only the root can have fewer. If
+   * @p rtree_M is omitted, it is 2*rtree_m.
+   *
    * An exception is thrown, also in release mode, if the arguments do not
    * satisfy these requirements. The library does not know the degree p of the
    * fine space, so it cannot check that the degrees are not larger than p.
    */
-  AgglomerationParameters(const unsigned int               n_levels,
-                          const std::vector<unsigned int> &coarse_degrees);
+  AgglomerationParameters(
+    const unsigned int               n_levels,
+    const std::vector<unsigned int> &coarse_degrees,
+    const unsigned int               rtree_m,
+    const unsigned int               rtree_M = numbers::invalid_unsigned_int);
 
   /**
    * The number of levels, including the finest one.
@@ -88,6 +110,19 @@ struct AgglomerationParameters
    * The degree of each coarse space, starting from the coarsest one.
    */
   std::vector<unsigned int> coarse_degrees;
+
+  /**
+   * The minimum number of children of the nodes of the R*-tree. It only bounds
+   * the size of the smallest agglomerates: see #rtree_M.
+   */
+  unsigned int rtree_m;
+
+  /**
+   * The maximum number of children of the nodes of the R*-tree. The nodes are
+   * filled as much as possible, so this is the number that determines how many
+   * agglomerates there are, and their typical size.
+   */
+  unsigned int rtree_M;
 
   /**
    * Whether to ignore the leaf nodes of the tree, and start agglomerating from
@@ -130,19 +165,27 @@ private:
 
 inline AgglomerationParameters::AgglomerationParameters(
   const unsigned int n_levels,
-  const unsigned int coarse_degree)
+  const unsigned int coarse_degree,
+  const unsigned int rtree_m,
+  const unsigned int rtree_M)
   : AgglomerationParameters(
       n_levels,
-      std::vector<unsigned int>(n_levels > 0 ? n_levels - 1 : 0, coarse_degree))
+      std::vector<unsigned int>(n_levels > 0 ? n_levels - 1 : 0, coarse_degree),
+      rtree_m,
+      rtree_M)
 {}
 
 
 
 inline AgglomerationParameters::AgglomerationParameters(
   const unsigned int               n_levels,
-  const std::vector<unsigned int> &coarse_degrees)
+  const std::vector<unsigned int> &coarse_degrees,
+  const unsigned int               rtree_m,
+  const unsigned int               rtree_M)
   : n_levels(n_levels)
   , coarse_degrees(coarse_degrees)
+  , rtree_m(rtree_m)
+  , rtree_M(rtree_M == numbers::invalid_unsigned_int ? 2 * rtree_m : rtree_M)
 {
   R3MGC_AssertThrow(n_levels >= 2,
                     ExcMessage("At least two levels are needed: the fine space "
@@ -154,6 +197,22 @@ inline AgglomerationParameters::AgglomerationParameters(
                       ExcMessage("The polynomial degrees must not increase "
                                  "towards coarser levels. Note that the first "
                                  "degree is the one of the coarsest level."));
+  internal::check_rtree_parameters(this->rtree_m, this->rtree_M);
+}
+
+
+
+inline void
+internal::check_rtree_parameters(const unsigned int rtree_m,
+                                 const unsigned int rtree_M)
+{
+  // Written in this way, there is no overflow.
+  R3MGC_AssertThrow(rtree_m >= 1 && rtree_m <= rtree_M / 2,
+                    ExcMessage(
+                      "The numbers of children of the nodes of the R-tree must "
+                      "satisfy 1 <= m <= M/2, but m = " +
+                      std::to_string(rtree_m) +
+                      " and M = " + std::to_string(rtree_M) + "."));
 }
 
 

@@ -88,12 +88,12 @@ main()
   const FineMesh<2>  continuous    = make_mesh(n, FineSpaceType::continuous);
   const FineMesh<2>  discontinuous = make_mesh(n, FineSpaceType::discontinuous);
 
-  const AgglomerationParameters two_levels(2, 1);
+  const AgglomerationParameters two_levels(2, 1, 2);
   const auto                    build = [&](const FineMesh<2>  &mesh,
                          const FineSpaceType type,
                          const unsigned int  n_components = 1,
                          const Indices      &dof_indices = {}) {
-    return build_cell_based_transfers<2>(
+    return build_cell_based_transfers(
       mesh, type, two_levels, n_components, dof_indices);
   };
 

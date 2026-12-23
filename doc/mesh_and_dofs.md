@@ -81,7 +81,7 @@ for (std::size_t i = 0; i < mesh.support_points.size(); ++i)
     dof_indices.push_back(n_components * i + c);
 
 const auto vector_valued =
-  build_cell_based_transfers<2>(mesh,
+  build_cell_based_transfers(mesh,
                                 FineSpaceType::continuous,
                                 parameters,
                                 n_components,

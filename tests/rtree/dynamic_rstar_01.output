@@ -1,0 +1,10 @@
+R3MG::1d, n = 300, m = 2, M = 4: 75 leaf nodes, equal 1 1, within bounds 1 1
+R3MG::2d, n = 1000, m = 2, M = 4: 250 leaf nodes, equal 1 1, within bounds 1 1
+R3MG::2d, n = 1000, m = 2, M = 8: 125 leaf nodes, equal 1 1, within bounds 1 1
+R3MG::2d, n = 1000, m = 3, M = 8: 125 leaf nodes, equal 1 1, within bounds 1 1
+R3MG::2d, n = 1000, m = 4, M = 8: 125 leaf nodes, equal 1 1, within bounds 1 1
+R3MG::2d, n = 1000, m = 4, M = 9: 112 leaf nodes, equal 1 1, within bounds 1 1
+R3MG::2d, n = 1000, m = 4, M = 16: 63 leaf nodes, equal 1 1, within bounds 1 1
+R3MG::3d, n = 3000, m = 4, M = 8: 375 leaf nodes, equal 1 1, within bounds 1 1
+R3MG::3d, n = 3000, m = 6, M = 12: 250 leaf nodes, equal 1 1, within bounds 1 1
+R3MG::3d, n = 3000, m = 10, M = 20: 150 leaf nodes, equal 1 1, within bounds 1 1

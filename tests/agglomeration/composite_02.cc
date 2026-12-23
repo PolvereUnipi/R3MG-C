@@ -172,7 +172,7 @@ by_component(const std::size_t n_points, const unsigned int n_components)
 
 
 
-template <unsigned int rtree_m, int dim>
+template <int dim>
 void
 test_cells(const unsigned int             n,
            const unsigned int             p,
@@ -186,7 +186,7 @@ test_cells(const unsigned int             n,
       test<dim>(type == FineSpaceType::continuous ? "continuous" :
                                                     "discontinuous",
                 mesh.support_points,
-                build_cell_based_transfers<rtree_m>(
+                build_cell_based_transfers(
                   mesh,
                   type,
                   parameters,
@@ -202,23 +202,23 @@ main()
 {
   initlog();
 
-  test_cells<4, 2>(24, 3, 1, AgglomerationParameters(3, Degrees{2, 3}));
-  test_cells<4, 2>(24, 2, 2, AgglomerationParameters(3, Degrees{0, 2}));
-  test_cells<4, 3>(9, 1, 3, AgglomerationParameters(3, 1));
+  test_cells<2>(24, 3, 1, AgglomerationParameters(3, Degrees{2, 3}, 4));
+  test_cells<2>(24, 2, 2, AgglomerationParameters(3, Degrees{0, 2}, 4));
+  test_cells<3>(9, 1, 3, AgglomerationParameters(3, 1, 4));
 
   const auto points =
     make_mesh<2>(64, 1, FineSpaceType::continuous).support_points;
   test<2>(
     "points",
     points,
-    build_point_based_transfers<4>(points,
-                                   AgglomerationParameters(4, Degrees{1, 1, 2}),
-                                   3,
-                                   by_component(points.size(), 3)));
+    build_point_based_transfers(points,
+                                AgglomerationParameters(4, Degrees{1, 1, 2}, 4),
+                                3,
+                                by_component(points.size(), 3)));
 
   // With two levels there is only one matrix.
   test<2>("points",
           points,
-          build_point_based_transfers<4>(points,
-                                         AgglomerationParameters(2, 2)));
+          build_point_based_transfers(points,
+                                      AgglomerationParameters(2, 2, 4)));
 }

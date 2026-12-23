@@ -59,10 +59,14 @@ main()
   using Indices = std::vector<types::global_dof_index>;
 
   r3mglog.push("parameters");
-  check_throw(AgglomerationParameters(1, 1));
-  check_throw(AgglomerationParameters(0, 1));
-  check_throw(AgglomerationParameters(3, Degrees{1}));
-  check_throw(AgglomerationParameters(3, Degrees{2, 1}));
+  check_throw(AgglomerationParameters(1, 1, 2));
+  check_throw(AgglomerationParameters(0, 1, 2));
+  check_throw(AgglomerationParameters(3, Degrees{1}, 2));
+  check_throw(AgglomerationParameters(3, Degrees{2, 1}, 2));
+  // The numbers of children of the nodes of the tree.
+  check_throw(AgglomerationParameters(3, 1, 0));
+  check_throw(AgglomerationParameters(3, 1, 4, 7));
+  check_throw(AgglomerationParameters(3, 1, 0, 8));
   r3mglog.pop();
 
   std::vector<Point<2>> grid, line;
@@ -72,36 +76,37 @@ main()
         grid.emplace_back(i / 7., j / 7.);
         line.emplace_back((8 * j + i) / 63., 0.5);
       }
-  const AgglomerationParameters two_levels(2, 1);
+  const AgglomerationParameters two_levels(2, 1, 2);
 
   r3mglog.push("input");
-  check_throw(build_point_based_transfers<2>(grid, two_levels, 0));
-  check_throw(build_point_based_transfers<2>(grid, two_levels, 2));
-  check_throw(build_point_based_transfers<2>(grid, two_levels, 2, Indices(64)));
+  check_throw(build_point_based_transfers(grid, two_levels, 0));
+  check_throw(build_point_based_transfers(grid, two_levels, 2));
+  check_throw(build_point_based_transfers(grid, two_levels, 2, Indices(64)));
+  check_throw(build_point_based_transfers(grid, two_levels, 1, Indices(64, 7)));
   check_throw(
-    build_point_based_transfers<2>(grid, two_levels, 1, Indices(64, 7)));
+    build_point_based_transfers(grid, two_levels, 1, Indices(64, 64)));
+  check_throw(build_point_based_transfers(std::vector<Point<2>>(), two_levels));
   check_throw(
-    build_point_based_transfers<2>(grid, two_levels, 1, Indices(64, 64)));
-  check_throw(
-    build_point_based_transfers<2>(std::vector<Point<2>>(), two_levels));
-  check_throw(
-    build_point_based_transfers<2>(grid, AgglomerationParameters(9, 1)));
-  check_throw(build_point_based_transfers<2>(
+    build_point_based_transfers(grid, AgglomerationParameters(9, 1, 2)));
+  check_throw(build_point_based_transfers(
     std::vector<Point<2>>(grid.begin(), grid.begin() + 3), two_levels));
   auto not_finite  = grid;
   not_finite[5][1] = std::numeric_limits<double>::infinity();
-  check_throw(build_point_based_transfers<2>(not_finite, two_levels));
+  check_throw(build_point_based_transfers(not_finite, two_levels));
+  // The parameters can be changed after they have been checked.
+  auto wrong_tree    = two_levels;
+  wrong_tree.rtree_M = 3;
+  check_throw(build_point_based_transfers(grid, wrong_tree));
   r3mglog.pop();
 
   r3mglog.push("admissibility");
-  build_point_based_transfers<2>(grid, two_levels);
-  check_throw(build_point_based_transfers<2>(line, two_levels));
+  build_point_based_transfers(grid, two_levels);
+  check_throw(build_point_based_transfers(line, two_levels));
   // Constant functions do not depend on the box, which can be flat.
-  AgglomerationParameters constant_functions(3, 0);
+  AgglomerationParameters constant_functions(3, 0, 2);
   constant_functions.skip_leaf_level = false;
-  const auto constants =
-    build_point_based_transfers<2>(line, constant_functions);
-  bool all_flat = true, all_ones = true;
+  const auto constants = build_point_based_transfers(line, constant_functions);
+  bool       all_flat = true, all_ones = true;
   for (const auto &boxes : constants.boxes)
     for (const auto &box : boxes)
       all_flat = all_flat && box.is_degenerate(1e-10);
@@ -115,7 +120,7 @@ main()
   r3mglog << "constants on flat boxes: " << all_flat << ' ' << all_ones
           << std::endl;
   check_throw(
-    build_point_based_transfers<2>(grid, AgglomerationParameters(2, 4)));
+    build_point_based_transfers(grid, AgglomerationParameters(2, 4, 2)));
 
   const std::vector<Point<2>> corners = {Point<2>(0., 0.),
                                          Point<2>(1., 0.),

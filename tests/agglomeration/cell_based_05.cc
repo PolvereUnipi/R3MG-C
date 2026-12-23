@@ -154,7 +154,7 @@ void
 test_components()
 {
   const unsigned int            n_components = 3;
-  const AgglomerationParameters parameters(3, Degrees{1, 2});
+  const AgglomerationParameters parameters(3, Degrees{1, 2}, 2);
 
   for (const auto type :
        {FineSpaceType::continuous, FineSpaceType::discontinuous})
@@ -168,8 +168,8 @@ test_components()
       for (std::size_t i = dof_indices.size() - 1; i > 0; --i)
         std::swap(dof_indices[i], dof_indices[generator() % (i + 1)]);
 
-      const auto scalar = build_cell_based_transfers<2>(mesh, type, parameters);
-      const auto vector = build_cell_based_transfers<2>(
+      const auto scalar = build_cell_based_transfers(mesh, type, parameters);
+      const auto vector = build_cell_based_transfers(
         mesh, type, parameters, n_components, dof_indices);
 
       for (unsigned int l = 0; l < scalar.prolongations.size(); ++l)
@@ -236,9 +236,9 @@ test_mixed_cells()
   mesh.cell_support_points = Connectivity(offsets, indices);
 
   const auto transfers =
-    build_cell_based_transfers<2>(mesh,
-                                  FineSpaceType::continuous,
-                                  AgglomerationParameters(3, 1));
+    build_cell_based_transfers(mesh,
+                               FineSpaceType::continuous,
+                               AgglomerationParameters(3, 1, 2));
   r3mglog << "mixed cells, " << mesh.cell_vertices.n_cells() << " cells: exact "
           << is_exact(mesh, transfers) << std::endl;
 }
@@ -265,9 +265,9 @@ test_curved_cell()
   mesh.cell_vertices = Connectivity(offsets, indices);
 
   const auto transfers =
-    build_cell_based_transfers<2>(mesh,
-                                  FineSpaceType::continuous,
-                                  AgglomerationParameters(2, 1));
+    build_cell_based_transfers(mesh,
+                               FineSpaceType::continuous,
+                               AgglomerationParameters(2, 1, 2));
   double top = 0.;
   for (const auto &box : transfers.boxes[0])
     top = std::max(top, box.get_boundary_points().second[1]);

@@ -524,7 +524,7 @@ test(const std::string              &name,
 
 
 
-template <unsigned int rtree_m, int dim>
+template <int dim>
 void
 test_all(const unsigned int             n,
          const AgglomerationParameters &parameters,
@@ -542,24 +542,24 @@ test_all(const unsigned int             n,
 
   test("points",
        continuous,
-       build_point_based_transfers<rtree_m>(continuous.support_points,
-                                            parameters,
-                                            n_components,
-                                            dof_indices(continuous)));
+       build_point_based_transfers(continuous.support_points,
+                                   parameters,
+                                   n_components,
+                                   dof_indices(continuous)));
   test("cells",
        continuous,
-       build_cell_based_transfers<rtree_m>(continuous,
-                                           FineSpaceType::continuous,
-                                           parameters,
-                                           n_components,
-                                           dof_indices(continuous)));
+       build_cell_based_transfers(continuous,
+                                  FineSpaceType::continuous,
+                                  parameters,
+                                  n_components,
+                                  dof_indices(continuous)));
   test("discontinuous",
        discontinuous,
-       build_cell_based_transfers<rtree_m>(discontinuous,
-                                           FineSpaceType::discontinuous,
-                                           parameters,
-                                           n_components,
-                                           dof_indices(discontinuous)));
+       build_cell_based_transfers(discontinuous,
+                                  FineSpaceType::discontinuous,
+                                  parameters,
+                                  n_components,
+                                  dof_indices(discontinuous)));
 }
 
 
@@ -571,22 +571,20 @@ main()
 
   // The ratio between the sizes of the agglomerates and of the cells is the
   // same for the two meshes: the iterations should not depend on their size.
-  test_all<2, 2>(32, AgglomerationParameters(2, 0));
-  test_all<2, 2>(16, AgglomerationParameters(2, 1));
-  test_all<2, 2>(32, AgglomerationParameters(2, 1));
+  test_all<2>(32, AgglomerationParameters(2, 0, 2));
+  test_all<2>(16, AgglomerationParameters(2, 1, 2));
+  test_all<2>(32, AgglomerationParameters(2, 1, 2));
 
-  test_all<2, 2>(32, AgglomerationParameters(3, 1));
-  test_all<2, 2>(20, AgglomerationParameters(3, 1), 2);
-  test_all<4, 3>(9, AgglomerationParameters(2, 1));
+  test_all<2>(32, AgglomerationParameters(3, 1, 2));
+  test_all<2>(20, AgglomerationParameters(3, 1, 2), 2);
+  test_all<3>(9, AgglomerationParameters(2, 1, 4));
 
   // Some agglomerates of the intermediate level own fewer points than coarse
   // functions, so its matrix is singular. The coarsest one is not.
-  AgglomerationParameters few_points(3, 2);
+  AgglomerationParameters few_points(3, 2, 2);
   internal::set_allow_too_few_points(few_points, true);
   const auto mesh = make_mesh<2>(34, FineSpaceType::continuous);
   test("cells, too few points",
        mesh,
-       build_cell_based_transfers<2>(mesh,
-                                     FineSpaceType::continuous,
-                                     few_points));
+       build_cell_based_transfers(mesh, FineSpaceType::continuous, few_points));
 }

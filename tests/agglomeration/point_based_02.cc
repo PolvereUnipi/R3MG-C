@@ -81,14 +81,13 @@ vmult(const SparseMatrix &matrix, const std::vector<double> &x)
 
 
 
-template <unsigned int rtree_m, int dim>
+template <int dim>
 void
 test_reproduction(const unsigned int             n_points,
                   const AgglomerationParameters &parameters)
 {
-  const auto points = random_points<dim>(n_points, 17);
-  const auto transfers =
-    build_point_based_transfers<rtree_m>(points, parameters);
+  const auto points    = random_points<dim>(n_points, 17);
+  const auto transfers = build_point_based_transfers(points, parameters);
 
   const unsigned int       p = transfers.degrees[0];
   const LagrangeBasis<dim> basis(p);
@@ -122,7 +121,9 @@ test_components()
 {
   const unsigned int            n_points = 700, n_components = 3;
   const auto                    points = random_points<2>(n_points, 5);
-  const AgglomerationParameters parameters(3, std::vector<unsigned int>{1, 2});
+  const AgglomerationParameters parameters(3,
+                                           std::vector<unsigned int>{1, 2},
+                                           4);
 
   // A random numbering of the fine degrees of freedom.
   std::vector<types::global_dof_index> dof_indices(n_points * n_components);
@@ -131,11 +132,9 @@ test_components()
   for (std::size_t i = dof_indices.size() - 1; i > 0; --i)
     std::swap(dof_indices[i], dof_indices[generator() % (i + 1)]);
 
-  const auto scalar = build_point_based_transfers<4>(points, parameters);
-  const auto vector = build_point_based_transfers<4>(points,
-                                                     parameters,
-                                                     n_components,
-                                                     dof_indices);
+  const auto scalar = build_point_based_transfers(points, parameters);
+  const auto vector =
+    build_point_based_transfers(points, parameters, n_components, dof_indices);
 
   for (unsigned int l = 0; l < scalar.prolongations.size(); ++l)
     {
@@ -172,20 +171,20 @@ main()
 
   using Degrees = std::vector<unsigned int>;
 
-  test_reproduction<2, 1>(300, AgglomerationParameters(4, 1));
-  test_reproduction<4, 1>(700, AgglomerationParameters(3, Degrees{2, 4}));
-  test_reproduction<2, 2>(300, AgglomerationParameters(2, 0));
-  test_reproduction<2, 2>(300, AgglomerationParameters(4, 1));
-  test_reproduction<4, 2>(700, AgglomerationParameters(3, Degrees{0, 2}));
-  test_reproduction<4, 2>(700, AgglomerationParameters(3, Degrees{1, 2}));
-  test_reproduction<5, 2>(1100, AgglomerationParameters(3, Degrees{2, 3}));
-  test_reproduction<4, 3>(900, AgglomerationParameters(3, 1));
-  test_reproduction<7, 3>(3000, AgglomerationParameters(3, Degrees{1, 2}));
+  test_reproduction<1>(300, AgglomerationParameters(4, 1, 2));
+  test_reproduction<1>(700, AgglomerationParameters(3, Degrees{2, 4}, 4));
+  test_reproduction<2>(300, AgglomerationParameters(2, 0, 2));
+  test_reproduction<2>(300, AgglomerationParameters(4, 1, 2));
+  test_reproduction<2>(700, AgglomerationParameters(3, Degrees{0, 2}, 4));
+  test_reproduction<2>(700, AgglomerationParameters(3, Degrees{1, 2}, 4));
+  test_reproduction<2>(1100, AgglomerationParameters(3, Degrees{2, 3}, 5));
+  test_reproduction<3>(900, AgglomerationParameters(3, 1, 4));
+  test_reproduction<3>(3000, AgglomerationParameters(3, Degrees{1, 2}, 7));
 
   // All the leaf nodes contain at least 9 points.
-  AgglomerationParameters with_leaves(3, 2);
+  AgglomerationParameters with_leaves(3, 2, 9);
   with_leaves.skip_leaf_level = false;
-  test_reproduction<9, 2>(1000, with_leaves);
+  test_reproduction<2>(1000, with_leaves);
 
   test_components();
 }

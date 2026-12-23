@@ -81,9 +81,9 @@ main()
   mesh.cell_support_points = Connectivity(support_points, 9);
 
   const auto transfers =
-    build_cell_based_transfers<2>(mesh,
-                                  FineSpaceType::continuous,
-                                  AgglomerationParameters(2, 1));
+    build_cell_based_transfers(mesh,
+                               FineSpaceType::continuous,
+                               AgglomerationParameters(2, 1, 2));
 
   for (const BoundingBox<2> &box : transfers.boxes[0])
     r3mglog << "box: " << box.get_boundary_points().first << ", "

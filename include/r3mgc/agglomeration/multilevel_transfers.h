@@ -28,6 +28,8 @@
 #include <r3mgc/lac/full_matrix.h>
 #include <r3mgc/lac/sparse_matrix.h>
 
+#include <boost/geometry/index/parameters.hpp>
+
 #include <cstddef>
 #include <string>
 #include <vector>
@@ -70,6 +72,24 @@ struct MultilevelTransfers
    */
   unsigned int n_components = 1;
 };
+
+
+
+namespace internal
+{
+  /**
+   * Return the description of the R*-tree that Boost needs, with the numbers of
+   * children in @p parameters. They are checked again, since they can be changed
+   * after the construction of @p parameters.
+   */
+  inline boost::geometry::index::dynamic_rstar
+  get_rtree_index(const AgglomerationParameters &parameters)
+  {
+    check_rtree_parameters(parameters.rtree_m, parameters.rtree_M);
+    return boost::geometry::index::dynamic_rstar(parameters.rtree_M,
+                                                 parameters.rtree_m);
+  }
+} // namespace internal
 
 
 

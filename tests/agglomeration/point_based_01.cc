@@ -162,11 +162,11 @@ run_case(const std::string             &name,
          const unsigned int             degree,
          const bool                     skip_leaf_level)
 {
-  AgglomerationParameters parameters(n_levels, degree);
+  AgglomerationParameters parameters(n_levels, degree, rtree_m);
   parameters.skip_leaf_level = skip_leaf_level;
 
   const MultilevelTransfers<dim> transfers =
-    build_point_based_transfers<rtree_m>(points, parameters);
+    build_point_based_transfers(points, parameters);
 
   std::vector<LoggedMatrix> prolongations;
   for (const SparseMatrix &matrix : transfers.prolongations)

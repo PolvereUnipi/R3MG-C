@@ -92,9 +92,9 @@ main(int argc, char **argv)
   mesh.cell_support_points = mesh.cell_vertices;
 
   const auto transfers =
-    build_cell_based_transfers<4>(mesh,
-                                  FineSpaceType::continuous,
-                                  AgglomerationParameters(3, 1));
+    build_cell_based_transfers(mesh,
+                               FineSpaceType::continuous,
+                               AgglomerationParameters(3, 1, 4));
 
   std::cout << mesh.vertices.size() << " vertices, "
             << mesh.cell_vertices.n_cells() << " cells\n";

@@ -314,15 +314,14 @@ run_case(const std::string   &name,
   mesh.cell_support_points =
     Connectivity(grid.cell_support_points, grid.n_dofs_per_cell);
 
-  AgglomerationParameters parameters(n_levels, degree);
+  AgglomerationParameters parameters(n_levels, degree, rtree_m);
   parameters.skip_leaf_level = skip_leaf_level;
 
   const MultilevelTransfers<dim> transfers =
-    build_cell_based_transfers<rtree_m>(mesh,
-                                        grid.continuous ?
-                                          FineSpaceType::continuous :
-                                          FineSpaceType::discontinuous,
-                                        parameters);
+    build_cell_based_transfers(mesh,
+                               grid.continuous ? FineSpaceType::continuous :
+                                                 FineSpaceType::discontinuous,
+                               parameters);
 
   std::vector<LoggedMatrix> prolongations;
   for (const SparseMatrix &matrix : transfers.prolongations)

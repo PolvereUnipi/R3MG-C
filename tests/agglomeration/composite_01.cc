@@ -340,12 +340,11 @@ run_scalar(const std::string   &name,
            const unsigned int   n_levels,
            const unsigned int   degree)
 {
-  AgglomerationParameters parameters(n_levels, degree);
+  AgglomerationParameters parameters(n_levels, degree, rtree_m);
   parameters.skip_leaf_level = false;
-  const auto transfers =
-    build_cell_based_transfers<rtree_m>(to_fine_mesh(grid),
-                                        FineSpaceType::continuous,
-                                        parameters);
+  const auto transfers       = build_cell_based_transfers(to_fine_mesh(grid),
+                                                    FineSpaceType::continuous,
+                                                    parameters);
 
   r3mglog.push(name);
   r3mglog.push("composite");
@@ -370,10 +369,10 @@ run_vector(const std::string               &name,
     for (unsigned int c = 0; c < n_components; ++c)
       dof_indices.push_back(c * n_points + i);
 
-  const auto transfers = build_cell_based_transfers<rtree_m>(
+  const auto transfers = build_cell_based_transfers(
     to_fine_mesh(grid),
     FineSpaceType::continuous,
-    AgglomerationParameters(degrees.size() + 1, degrees),
+    AgglomerationParameters(degrees.size() + 1, degrees, rtree_m),
     n_components,
     dof_indices);
 

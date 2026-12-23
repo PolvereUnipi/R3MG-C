@@ -66,17 +66,18 @@ main()
   mesh.support_points      = mesh.vertices;
   mesh.cell_support_points = mesh.cell_vertices;
 
-  // Three levels, including yours, and coarse functions of degree 1.
-  const AgglomerationParameters parameters(3, 1);
+  // Three levels, including yours, and coarse functions of degree 1. The nodes
+  // of the tree have at least m = 2 children, and at most M = 2m.
+  const AgglomerationParameters parameters(3, 1, 2);
 
-  // Group the cells. The template argument is the parameter m.
+  // Group the cells.
   const auto transfers =
-    build_cell_based_transfers<2>(mesh, FineSpaceType::continuous, parameters);
+    build_cell_based_transfers(mesh, FineSpaceType::continuous, parameters);
   print("cell-based", transfers);
 
   // Group the points: the cells are not needed.
   const auto point_based =
-    build_point_based_transfers<2>(mesh.support_points, parameters);
+    build_point_based_transfers(mesh.support_points, parameters);
   print("point-based", point_based);
 
   // Two DoFs per point, e.g., the components of a displacement. DoF 2*i is the
@@ -87,7 +88,7 @@ main()
     for (unsigned int c = 0; c < n_components; ++c)
       dof_indices.push_back(n_components * i + c);
 
-  const auto vector_valued = build_cell_based_transfers<2>(
+  const auto vector_valued = build_cell_based_transfers(
     mesh, FineSpaceType::continuous, parameters, n_components, dof_indices);
   print("two components", vector_valued);
 

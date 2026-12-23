@@ -9,16 +9,23 @@ prolongation matrices.
 **Coarse degree.** The second argument is the degree p' of the coarse functions. On
 every box there are (p'+1)<sup>d</sup> of them in dimension d. To use a different degree
 on every level, pass a list that starts from the coarsest one, e.g.,
-`AgglomerationParameters(3, {1, 2})`. The degrees must not decrease along the list.
+`AgglomerationParameters(3, {1, 2}, 4)`. The degrees must not decrease along the list.
 
 The degree should not be larger than the one of your elements. The library does not
 know it, and cannot check it.
 
 **The parameters m and M of the R\*-tree.** Every node of the tree has between `m` and
-`M` children. They are template arguments: `build_cell_based_transfers<4>` uses
-`m = 4`, and `M = 2m` if it is not given.
+`M` children (only the root can have fewer). They are the third and the fourth
+argument, and `M = 2m` if it is not given: `AgglomerationParameters(3, 1, 4)` uses
+`m = 4` and `M = 8`. An exception is thrown if `m` is zero, or if `M` is smaller than
+`2m`.
 
-| Case | First choice |
+The nodes are filled as much as possible. Therefore `M` determines how many
+agglomerates there are, and their typical size, while `m` is only a lower bound for the
+smallest ones. To have larger agglomerates, increase `M`, or increase `m` without giving
+`M`.
+
+| Case | First choice, with `M = 2m` |
 |---|---|
 | two dimensions, coarse degree 0 or 1 | `m = 2` |
 | two dimensions, coarse degree 2 or more | `m = 4` |

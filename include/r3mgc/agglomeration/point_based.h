@@ -25,8 +25,6 @@
 #include <r3mgc/rtree/rtree.h>
 #include <r3mgc/rtree/rtree_hierarchy.h>
 
-#include <boost/geometry/index/parameters.hpp>
-
 #include <cmath>
 #include <vector>
 
@@ -43,8 +41,8 @@ R3MGC_NAMESPACE_OPEN
  * @code
  * std::vector<Point<2>> support_points = ...;
  * const auto transfers =
- *   build_point_based_transfers<2>(support_points,
- *                                  AgglomerationParameters(3, 1));
+ *   build_point_based_transfers(support_points,
+ *                               AgglomerationParameters(3, 1, 2));
  * const COOMatrix P = make_coo_matrix(transfers.prolongations.back());
  * @endcode
  *
@@ -75,12 +73,8 @@ R3MGC_NAMESPACE_OPEN
  * All the checks are also active in release mode. An exception is thrown if the
  * input is not consistent, if the tree does not have enough levels, or if the
  * hierarchy is not admissible, see build_prolongation().
- *
- * @tparam rtree_m The minimum number of children of the nodes of the R*-tree.
- * @tparam rtree_M The maximum number of children of the nodes of the R*-tree. It
- * cannot be smaller than 2*rtree_m.
  */
-template <unsigned int rtree_m, unsigned int rtree_M = 2 * rtree_m, int dim>
+template <int dim>
 MultilevelTransfers<dim>
 build_point_based_transfers(
   const std::vector<Point<dim>>              &support_points,
@@ -92,7 +86,7 @@ build_point_based_transfers(
 
 /* ------------------------- Template functions ---------------------------- */
 
-template <unsigned int rtree_m, unsigned int rtree_M, int dim>
+template <int dim>
 MultilevelTransfers<dim>
 build_point_based_transfers(
   const std::vector<Point<dim>>              &support_points,
@@ -100,9 +94,6 @@ build_point_based_transfers(
   const unsigned int                          n_components,
   const std::vector<types::global_dof_index> &dof_indices)
 {
-  static_assert(rtree_m >= 1 && 2 * rtree_m <= rtree_M,
-                "The parameters of the R-tree must satisfy 1 <= m <= M/2.");
-
   for (const Point<dim> &p : support_points)
     for (unsigned int d = 0; d < dim; ++d)
       R3MGC_AssertThrow(std::isfinite(p[d]),
@@ -120,8 +111,8 @@ build_point_based_transfers(
                            support_points.size() * n_components));
 
   const auto tree =
-    pack_rtree_of_indices<boost::geometry::index::rstar<rtree_M, rtree_m>>(
-      support_points);
+    pack_rtree_of_indices(support_points,
+                          internal::get_rtree_index(parameters));
   const RTreeHierarchy hierarchy(tree);
 
   const unsigned int finest_tree_level =

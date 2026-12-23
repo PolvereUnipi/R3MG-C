@@ -174,16 +174,17 @@ There are two ways to group a mesh into agglomerates:
   mesh. It is only for continuous elements.
 
 ```cpp
-// Three levels, including yours, and coarse functions of degree 1.
-const AgglomerationParameters parameters(3, 1);
+// Three levels, including yours, and coarse functions of degree 1. The nodes
+// of the tree have at least m = 2 children, and at most M = 2m.
+const AgglomerationParameters parameters(3, 1, 2);
 
-// Group the cells. The template argument is the parameter m.
+// Group the cells.
 const auto transfers =
-  build_cell_based_transfers<2>(mesh, FineSpaceType::continuous, parameters);
+  build_cell_based_transfers(mesh, FineSpaceType::continuous, parameters);
 
 // Group the points: the cells are not needed.
 const auto point_based =
-  build_point_based_transfers<2>(mesh.support_points, parameters);
+  build_point_based_transfers(mesh.support_points, parameters);
 ```
 
 For discontinuous elements, use `FineSpaceType::discontinuous`. The functions are in
@@ -221,8 +222,10 @@ for the matrices that go directly from each level to the finest one.
 ### 5. Choosing the parameters
 
 The parameters are the number of levels, the degree p' of the coarse functions, and
-`m`, the minimum number of children of the nodes of the R\*-tree. A larger `m`
-gives larger agglomerates.
+`m` and `M`, the minimum and the maximum number of children of the nodes of the
+R\*-tree. The size of the agglomerates is determined by `M`, while `m` is a lower bound
+for the smallest ones. `M` cannot be smaller than `2m`. If you do not give it, it is
+`2m`, so that a larger `m` gives larger agglomerates.
 
 - Do not use a coarse degree larger than the degree of your elements.
 - Do not increase the degree towards coarser levels.
