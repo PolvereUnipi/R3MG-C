@@ -137,8 +137,10 @@ their points like all the others. If they were removed from it, leave them out.
 - **Minimum number of children `m`** (the template argument): larger values give
   larger agglomerates, and a faster coarsening. Start with 2. If an exception
   says that the hierarchy is not admissible, increase it: high coarse degrees and
-  3d problems need more points per agglomerate, e.g., `m = 4`. Tetrahedra need
-  even more with cell-based agglomeration, e.g., `m = 6`.
+  3d problems need more points per agglomerate, e.g., `m = 4`. Continuous
+  linear elements on tetrahedra need even more with cell-based agglomeration,
+  since the mesh has many more cells than vertices: start with `m = 6`, but some
+  meshes need more, e.g., `m = 10`. Point-based agglomeration is not affected.
 - **Number of levels**: it includes the fine one. If the problem is too small for
   it, the exception says how many levels are available.
 

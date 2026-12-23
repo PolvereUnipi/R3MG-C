@@ -79,6 +79,12 @@ R3MGC_NAMESPACE_OPEN
  * agglomerates would still be admissible if they own enough points, but the
  * coarse functions would not be represented exactly by the fine space.
  *
+ * The coarse functions are the ones of Q^p' on the boxes for every type of fine
+ * cells. On triangles and tetrahedra, the fine space P^p does not contain Q^p'
+ * even if p' = p (e.g., xy is in Q^1 but not in P^1), unless p' = 0: there, the
+ * coarse functions are replaced by their interpolants at the fine support
+ * points.
+ *
  * <h3>Exceptions</h3>
  *
  * All the checks are also active in release mode. An exception is thrown if the

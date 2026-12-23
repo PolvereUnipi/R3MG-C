@@ -1,0 +1,10 @@
+R3MG::tetrahedra P^1, continuous, m = 4, coarse degree 0: 10368 cells, sizes 21 162 2197, exact 1, owners 1
+R3MG::tetrahedra P^1, continuous, m = 10, coarse degree 1: 10368 cells, sizes 16 208 2197, exact 1, owners 1
+R3MG::Exception ExcRankDeficient
+R3MG::  The hierarchy is not admissible: on agglomerate 94 of coarse level 1 (level 3 of the R-tree), the local interpolation matrix has rank 7 instead of 8. The positions of the fine support points do not determine the coarse polynomials.
+R3MG::tetrahedra P^2, continuous, m = 4, coarse degree 1: 3072 cells, sizes 48 384 4913, exact 1, owners 1
+R3MG::tetrahedra P^2, continuous, m = 6, coarse degree 2: 3072 cells, sizes 54 594 4913, exact 1, owners 1
+R3MG::tetrahedra P^1, discontinuous, m = 4, coarse degree 1: 3072 cells, sizes 48 384 12288, exact 1, owners 1
+R3MG::tetrahedra P^2, discontinuous, m = 4, coarse degree 2: 3072 cells, sizes 162 1296 30720, exact 1, owners 1
+R3MG::mixed cells, continuous, m = 4, coarse degree 1: 2187 cells, sizes 40 280 1243, exact 1, owners 1
+R3MG::mixed cells, discontinuous, m = 4, coarse degree 1: 2187 cells, sizes 40 280 12150, exact 1, owners 1
