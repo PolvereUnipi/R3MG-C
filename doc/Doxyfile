@@ -9,7 +9,7 @@ GENERATE_HTML          = YES
 GENERATE_TREEVIEW      = YES
 HTML_COLORSTYLE        = LIGHT
 
-INPUT                  = README.md doc examples include
+INPUT                  = README.md LICENSE.md doc examples include
 FILE_PATTERNS          = *.h *.cc *.md
 EXCLUDE                = doc/images
 RECURSIVE              = YES

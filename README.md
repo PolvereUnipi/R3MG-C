@@ -244,6 +244,12 @@ increase `m`. See [Parameters and exceptions](doc/parameters.md).
   directory, and open `build/doc/html/index.html`.
 - To contribute, see [Development](doc/development.md).
 
+## License
+
+R3MG-C is licensed under the Apache License 2.0 with LLVM Exception or, at your
+choice, the GNU Lesser General Public License v2.1 or later. See
+[LICENSE.md](LICENSE.md).
+
 ## References
 
 [1] D. Polverino, M. Feder, L. Heltai. *R3MG-C: a high-order algebraic-geometric

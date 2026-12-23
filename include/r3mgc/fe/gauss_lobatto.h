@@ -1,6 +1,7 @@
 // -----------------------------------------------------------------------------
 //
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception OR LGPL-2.1-or-later
+// Copyright (C) 1998 - 2026 by the deal.II authors
 // Copyright (C) 2026 by the R3MG-C authors
 //
 // This file is part of the R3MG-C library.
