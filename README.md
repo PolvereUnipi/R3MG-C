@@ -3,10 +3,10 @@
 R3MG-C is a header-only C++17 library that constructs the prolongation matrices of
 a multilevel preconditioner for finite element discretizations. It only uses
 geometric information, and its output can be used in any algebraic multigrid
-(AMG) framework, such as PETSc or Trilinos.
+(AMG) framework.
 
 The cells of the mesh, or the support points of the degrees of freedom (DoFs), are
-recursively grouped into agglomerates by an R\*-tree. A space of discontinuous
+recursively grouped into agglomerates by an R\*-tree [3]. A space of discontinuous
 polynomials of degree p' is defined on the bounding boxes of the agglomerates of
 every level, and its interpolation on the next finer level gives the
 prolongation matrix P. The AMG framework then computes the coarse matrices
@@ -108,28 +108,9 @@ In `FineMesh<2>`, 2 is the dimension of the space. In three dimensions, use
 - Only the cells have to be listed, not the edges and the faces of the boundary,
   which mesh files often contain.
 
-Usually these arrays are filled by a loop. This is a grid of n x n squares:
-
-```cpp
-for (unsigned int j = 0; j <= n; ++j)
-  for (unsigned int i = 0; i <= n; ++i)
-    mesh.vertices.emplace_back(double(i) / n, double(j) / n);
-
-std::vector<types::global_dof_index> indices;
-for (unsigned int j = 0; j < n; ++j)
-  for (unsigned int i = 0; i < n; ++i)
-    {
-      const unsigned int corner = j * (n + 1) + i; // bottom left
-      indices.push_back(corner);
-      indices.push_back(corner + 1);
-      indices.push_back(corner + n + 2);
-      indices.push_back(corner + n + 1);
-    }
-mesh.cell_vertices = Connectivity(indices, 4);
-```
-
-To read a mesh from a file, start from the examples for [Gmsh](examples/gmsh.cc)
-and [VTK](examples/vtk.cc).
+The example [unit_square.cc](examples/unit_square.cc) fills these arrays with a loop,
+for a grid of squares. To read a mesh from a file, start from the
+examples for [Gmsh](examples/gmsh.cc) and [VTK](examples/vtk.cc).
 
 ### 2. The degrees of freedom
 
@@ -273,3 +254,7 @@ multilevel preconditioner for continuous finite element discretizations*. 2026.
 polytopal grids with applications to multilevel methods*. Journal of
 Computational Physics 526, 113773, 2025.
 [doi:10.1016/j.jcp.2025.113773](https://doi.org/10.1016/j.jcp.2025.113773).
+
+[3] N. Beckmann, H.-P. Kriegel, R. Schneider, B. Seeger. *The R\*-tree: an
+efficient and robust access method for points and rectangles*. SIGMOD Record 19(2),
+322-331, 1990. [doi:10.1145/93605.98741](https://doi.org/10.1145/93605.98741).
