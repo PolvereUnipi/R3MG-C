@@ -130,7 +130,7 @@ compute_local_interpolation(const BasisType               &coarse_basis,
  *
  * If @p allow_too_few_points is true, and there are fewer nodes than coarse
  * functions, only check that no function is zero at all the nodes. See
- * AgglomerationParameters::allow_too_few_points.
+ * internal::set_allow_too_few_points().
  *
  * @p name describes the agglomerate in the message.
  */

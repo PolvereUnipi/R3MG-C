@@ -105,7 +105,7 @@ coarsest_tree_level(const HierarchyType           &hierarchy,
  * of a node on the level of @p hierarchy where the finest coarse space is
  * defined.
  *
- * With AgglomerationParameters::allow_too_few_points, the functions of the
+ * With internal::set_allow_too_few_points(), the functions of the
  * intermediate levels can be linearly dependent, and the checks on consecutive
  * levels do not guarantee anymore that the coarsest ones are independent on the
  * fine space. Hence, this is checked directly at the fine nodes.
@@ -184,6 +184,8 @@ build_multilevel_transfers(const HierarchyType           &hierarchy,
   const unsigned int first_tree_level =
     coarsest_tree_level(hierarchy, parameters);
   const unsigned int n_coarse_levels = parameters.n_levels - 1;
+  const bool         allow_too_few_points =
+    internal::get_allow_too_few_points(parameters);
 
   MultilevelTransfers<dim> transfers;
   transfers.degrees      = parameters.coarse_degrees;
@@ -215,7 +217,7 @@ build_multilevel_transfers(const HierarchyType           &hierarchy,
                              parameters.box_tolerance,
                              parameters.rank_tolerance,
                              level_name,
-                             parameters.allow_too_few_points && l > 0));
+                             allow_too_few_points && l > 0));
       };
 
       if (l + 1 == n_coarse_levels)
@@ -252,7 +254,7 @@ build_multilevel_transfers(const HierarchyType           &hierarchy,
     }
 
   // With a single coarse level this has already been checked.
-  if (parameters.allow_too_few_points && n_coarse_levels > 1)
+  if (allow_too_few_points && n_coarse_levels > 1)
     {
       const LagrangeBasis<dim> basis(parameters.coarse_degrees[0]);
       FullMatrix               local_matrix;

@@ -21,6 +21,31 @@
 
 R3MGC_NAMESPACE_OPEN
 
+// Forward declaration
+struct AgglomerationParameters;
+
+
+
+namespace internal
+{
+  /**
+   * Return the value set by set_allow_too_few_points(), false by default.
+   */
+  inline bool
+  get_allow_too_few_points(const AgglomerationParameters &parameters);
+
+  /**
+   * An option for the development of the library. It is only defined in
+   * r3mgc/agglomeration/developer_options.h, which is not included by the other
+   * headers, so that it cannot be used by accident.
+   */
+  inline void
+  set_allow_too_few_points(AgglomerationParameters &parameters,
+                           const bool               allow);
+} // namespace internal
+
+
+
 /**
  * The parameters that define the multilevel hierarchy to be extracted from an
  * R-tree, and the tolerances of the checks on it.
@@ -84,24 +109,19 @@ struct AgglomerationParameters
    */
   double rank_tolerance = 1e-10;
 
+private:
   /**
-   * Whether to accept agglomerates that own fewer fine support points than
-   * their coarse functions, on all the coarse levels but the coarsest one.
-   *
-   * On these agglomerates the coarse functions are linearly dependent. The
-   * coarse space does not lose anything, but some of its functions are
-   * redundant, and the matrix P^T A P of that level is singular. Multigrid
-   * methods still converge if they only use that matrix in a smoother that
-   * accepts it, e.g., Chebyshev-Jacobi or pointwise Gauss-Seidel. Other
-   * smoothers fail, in particular the ones that invert diagonal blocks, such
-   * as the default one of PETSc, if it is not used with -mat_no_inode.
-   *
-   * The matrix of the coarsest level is usually factorized, so it must not be
-   * singular: this is checked on the fine support points. A coarse function
-   * that is zero at all the points of its agglomerate is never accepted, since
-   * its diagonal entry of P^T A P would be zero.
+   * Whether to accept agglomerates with too few points. This is not an option
+   * for users: see internal::set_allow_too_few_points().
    */
   bool allow_too_few_points = false;
+
+  friend bool
+  internal::get_allow_too_few_points(const AgglomerationParameters &parameters);
+
+  friend void
+  internal::set_allow_too_few_points(AgglomerationParameters &parameters,
+                                     const bool               allow);
 };
 
 
@@ -134,6 +154,14 @@ inline AgglomerationParameters::AgglomerationParameters(
                       ExcMessage("The polynomial degrees must not increase "
                                  "towards coarser levels. Note that the first "
                                  "degree is the one of the coarsest level."));
+}
+
+
+
+inline bool
+internal::get_allow_too_few_points(const AgglomerationParameters &parameters)
+{
+  return parameters.allow_too_few_points;
 }
 
 R3MGC_NAMESPACE_CLOSE

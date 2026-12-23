@@ -146,13 +146,7 @@ their points like all the others. If they were removed from it, leave them out.
 
 If something is wrong, the library throws an exception derived from
 `std::exception`, in release mode too, and never returns matrices that would make
-`P^T A P` singular because of the agglomerates, unless you ask for it:
-
-- `allow_too_few_points = true`, in the parameters, accepts agglomerates that own
-  fewer points than their coarse functions, on all levels but the coarsest one.
-  The matrices of these levels are singular, and the smoother has to accept it:
-  Chebyshev-Jacobi and pointwise Gauss-Seidel do. The default smoother of PETSc
-  does only with `-mat_no_inode`. If you are not sure, increase `m` instead.
+`P^T A P` singular because of the agglomerates.
 
 ### 4. Use the matrices
 

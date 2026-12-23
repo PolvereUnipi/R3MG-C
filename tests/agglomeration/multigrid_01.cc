@@ -28,6 +28,7 @@
 // when the iterations stop, so round-off does not change their number.
 
 #include <r3mgc/agglomeration/cell_based.h>
+#include <r3mgc/agglomeration/developer_options.h>
 #include <r3mgc/agglomeration/point_based.h>
 
 #include <r3mgc/lac/full_matrix.h>
@@ -581,8 +582,8 @@ main()
   // Some agglomerates of the intermediate level own fewer points than coarse
   // functions, so its matrix is singular. The coarsest one is not.
   AgglomerationParameters few_points(3, 2);
-  few_points.allow_too_few_points = true;
-  const auto mesh                 = make_mesh<2>(34, FineSpaceType::continuous);
+  internal::set_allow_too_few_points(few_points, true);
+  const auto mesh = make_mesh<2>(34, FineSpaceType::continuous);
   test("cells, too few points",
        mesh,
        build_cell_based_transfers<2>(mesh,

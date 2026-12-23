@@ -10,7 +10,7 @@
 //
 // -----------------------------------------------------------------------------
 
-// Check AgglomerationParameters::allow_too_few_points on a mesh of
+// Check internal::set_allow_too_few_points() on a mesh of
 // quadrilaterals with displaced vertices, where some agglomerates own fewer
 // vertices than the nine coarse functions of degree two. The solver test,
 // multigrid_01, checks that multigrid converges on such a problem.
@@ -24,6 +24,7 @@
 //   the points of its agglomerate.
 
 #include <r3mgc/agglomeration/cell_based.h>
+#include <r3mgc/agglomeration/developer_options.h>
 
 #include <r3mgc/lac/full_matrix.h>
 
@@ -79,8 +80,8 @@ build(const FineMesh<2> &mesh,
       const bool         skip_leaf_level = true)
 {
   AgglomerationParameters parameters(n_levels, 2);
-  parameters.allow_too_few_points = allow_too_few_points;
-  parameters.skip_leaf_level      = skip_leaf_level;
+  internal::set_allow_too_few_points(parameters, allow_too_few_points);
+  parameters.skip_leaf_level = skip_leaf_level;
   return build_cell_based_transfers<2>(mesh,
                                        FineSpaceType::continuous,
                                        parameters);
