@@ -1,0 +1,53 @@
+# Parameters and exceptions
+
+## Parameters
+
+**Number of levels.** The first argument of `AgglomerationParameters` is the number of
+levels, including the one of your discretization. With `n` levels there are `n-1`
+prolongation matrices.
+
+**Coarse degree.** The second argument is the degree p' of the coarse functions. On
+every box there are (p'+1)<sup>d</sup> of them in dimension d. To use a different degree
+on every level, pass a list that starts from the coarsest one, e.g.,
+`AgglomerationParameters(3, {1, 2})`. The degrees must not decrease along the list.
+
+The degree should not be larger than the one of your elements. The library does not
+know it, and cannot check it.
+
+**The parameters m and M of the R\*-tree.** Every node of the tree has between `m` and
+`M` children. They are template arguments: `build_cell_based_transfers<4>` uses
+`m = 4`, and `M = 2m` if it is not given.
+
+| Case | First choice |
+|---|---|
+| two dimensions, coarse degree 0 or 1 | `m = 2` |
+| two dimensions, coarse degree 2 or more | `m = 4` |
+| three dimensions | `m = 4` |
+| tetrahedra, linear continuous elements, cell-based | `m = 6`, or more: some meshes need `m = 10` |
+
+The last case is special because a mesh of tetrahedra has many more cells than
+vertices, so that a group of cells owns few support points. Point-based agglomeration is
+not affected.
+
+**Leaf level.** The groups on the last level of the tree are very small, and by default
+they are not used. Set `parameters.skip_leaf_level = false` to use them.
+
+**Tolerances.** `box_tolerance` and `rank_tolerance` decide when a box is flat, and
+when the coarse functions are linearly dependent. There is usually no reason to
+change them.
+
+## Exceptions
+
+If something is wrong, the library throws an exception derived from `std::exception`,
+also in release mode. No matrix is returned. The message says which agglomerate, on
+which level, has the problem.
+
+| Exception | Meaning | What to do |
+|---|---|---|
+| `ExcTooFewPoints` | an agglomerate has fewer support points than coarse functions | increase `m`, or reduce the coarse degree |
+| `ExcRankDeficient`, `ExcZeroBasisFunction` | the support points of an agglomerate are in positions that do not determine the coarse functions, e.g., all on a diagonal of the box | increase `m`, or reduce the coarse degree |
+| `ExcDegenerateBox` | a box is flat, since its points are aligned | increase `m`, or use the coarse degree 0 |
+| `ExcMessage`, `ExcDimensionMismatch`, `ExcIndexRange` | the input is not consistent, or the problem is too small for the number of levels | read the message |
+
+Without the checks of the first two rows of the table, the coarse matrix
+P<sup>T</sup>AP would be singular.

@@ -1,0 +1,61 @@
+# Build and run all the examples, with the libraries that they need, and generate
+# the documentation.
+
+name: examples
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  examples:
+    name: examples
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: install the libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libboost-dev libgmsh-dev libvtk9-dev petsc-dev pkg-config
+
+      - name: configure
+        run: |
+          export PKG_CONFIG_PATH=$(dirname \
+            "$(find /usr/lib/petscdir -name PETSc.pc | head -n 1)")
+          cmake -S . -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DR3MGC_BUILD_TESTS=OFF \
+            -DR3MGC_REQUIRE_ALL_EXAMPLES=ON
+
+      - name: build
+        run: cmake --build build --parallel 4
+
+      - name: test
+        run: ctest --test-dir build --output-on-failure --no-tests=error
+
+  documentation:
+    name: documentation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: install Doxygen
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends doxygen
+
+      - name: generate the documentation
+        run: |
+          mkdir -p build/doc
+          doxygen doc/Doxyfile

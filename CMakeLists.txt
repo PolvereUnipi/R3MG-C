@@ -18,6 +18,12 @@ project(R3MGC
 # Options.
 #
 option(R3MGC_BUILD_TESTS "Build the test suite of the library." ON)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+  set(is_top_level ON)
+else()
+  set(is_top_level OFF)
+endif()
+option(R3MGC_BUILD_EXAMPLES "Build and test the examples." ${is_top_level})
 
 #
 # Default to a debug build, as deal.II does for development: the consistency
@@ -68,4 +74,12 @@ if(R3MGC_BUILD_TESTS)
   enable_testing()
   include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/r3mgc_pickup_tests.cmake)
   add_subdirectory(tests)
+endif()
+
+#
+# Examples.
+#
+if(R3MGC_BUILD_EXAMPLES)
+  enable_testing()
+  add_subdirectory(examples)
 endif()

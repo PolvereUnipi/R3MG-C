@@ -1,0 +1,17 @@
+linear: 6 support points
+  cell 0: 0 1 4 3
+  cell 1: 1 2 4
+  cell 2: 2 5 4
+only triangles: 2 cells
+quadratic: 15 support points
+  cell 0: 0 1 4 3 6 9 11 8 14
+  cell 1: 1 2 4 7 13 9
+  cell 2: 2 5 4 10 12 13
+discontinuous: 10 support points
+  cell 0: 0 1 2 3
+  cell 1: 4 5 6
+  cell 2: 7 8 9
+without the DoFs on the left: 4 support points
+  cell 0: 0 2
+  cell 1: 0 1 2
+  cell 2: 1 3 2

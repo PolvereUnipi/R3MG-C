@@ -1,27 +1,41 @@
 # R3MG-C
 
-Development repository for the code assembling the transfer matrices needed to
-implement R3MG-C in any algebraic multigrid context.
+R3MG-C is a header-only C++17 library that constructs the prolongation matrices of
+a multilevel preconditioner for finite element discretizations. It only uses
+geometric information, and its output can be used in any algebraic multigrid
+(AMG) framework, such as PETSc or Trilinos.
 
-The library agglomerates a fine discretization (a cloud of support points, or a
-mesh of cells together with its DoF numbering) through an R*-tree, and returns
-the prolongation operators between the levels of the resulting hierarchy in
-COO format, ready to be assembled by any AMG framework (PETSc, Trilinos,
-MATLAB, Python, ...).
+The cells of the mesh, or the support points of the degrees of freedom (DoFs), are
+recursively grouped into agglomerates by an R\*-tree. A space of discontinuous
+polynomials of degree p' is defined on the bounding boxes of the agglomerates of
+every level, and its interpolation on the next finer level gives the
+prolongation matrix P. The AMG framework then computes the coarse matrices
+P<sup>T</sup>AP. The system matrix A is not needed by the library.
 
-**Boost is the only dependency** (header-only components only).
+The method is described in [1] for continuous finite elements and in [2] for
+discontinuous Galerkin methods. The library supports:
 
-## Usage
+- continuous and discontinuous Lagrangian elements of any degree;
+- triangles, quadrilaterals, tetrahedra, hexahedra, prisms and pyramids, also in
+  the same mesh;
+- scalar and vector-valued problems.
 
-You give the library the positions of your degrees of freedom (DoFs), and it
-gives you back the prolongation matrices `P`. You keep your own matrix `A` and
-your own solver: the library never sees them. With these prolongations, the AMG
-framework computes the coarse matrices as `P^T A P`.
+## Requirements
 
-### 1. Add it to your project
+- A C++17 compiler. GCC and Clang are tested.
+- [Boost](https://www.boost.org) 1.70 or later (header-only components).
+- CMake 3.16 or later, for CMake projects and for the examples.
 
-The library is header-only. With CMake, copy it (or add it as a submodule) into
-your project, and
+## Installation
+
+The library does not have to be compiled. Download it with
+
+```sh
+git clone https://github.com/PolvereUnipi/R3MG-C.git
+```
+
+**With CMake**, place it inside your project, e.g., as a Git submodule, and add to
+your `CMakeLists.txt`
 
 ```cmake
 set(R3MGC_BUILD_TESTS OFF)
@@ -29,215 +43,233 @@ add_subdirectory(R3MG-C)
 target_link_libraries(my_program PRIVATE R3MGC::r3mgc)
 ```
 
-Without CMake, compile with `-std=c++17 -I/path/to/R3MG-C/include` and the
-include directory of Boost. There is no `make install` yet.
+**Without CMake**, compile with `-std=c++17`, and add `R3MG-C/include` and the
+include directory of Boost to the include path.
 
-For real problems, compile with optimization: `-DCMAKE_BUILD_TYPE=Release`, or
-`-O2 -DNDEBUG`.
+In production, compile with optimization and with `NDEBUG` defined, as
+`-DCMAKE_BUILD_TYPE=Release` does.
 
-### 2. Choose how to agglomerate
+## Usage
 
-| Your fine space | What you have | Function |
-|---|---|---|
-| continuous | only the support points of the DoFs | `build_point_based_transfers` |
-| continuous | also the mesh | `build_cell_based_transfers`, `FineSpaceType::continuous` |
-| discontinuous (DG) | the mesh (needed) | `build_cell_based_transfers`, `FineSpaceType::discontinuous` |
+You describe the mesh (section 1) and the degrees of freedom (section 2), taking the
+boundary conditions into account (section 3). The library returns the prolongation
+matrices (section 4), which depend on a few parameters (section 5).
 
-#### Only the points
+The code of this section comes from the examples [mesh.cc](examples/mesh.cc) and
+[unit_square.cc](examples/unit_square.cc), and uses `using namespace r3mgc;`.
 
-This is a complete program. The points are the ones of a 100 x 100 grid:
+### 1. The mesh
+
+A mesh consists of points, the **vertices**, and of **cells**, such as triangles
+or hexahedra, whose corners are vertices. The library needs two pieces of
+information:
+
+- **where every vertex is**: a list of points, with their coordinates. The
+  position of a vertex in the list, starting from 0, is its *index*;
+- **which vertices form every cell**: for every cell, the indices of its
+  vertices. This is called the *connectivity* of the mesh.
+
+For example, this mesh has 6 vertices and 3 cells, a square and two triangles:
+
+![A mesh and the arrays that describe it](doc/images/mesh.svg)
+
+Cell 1 is the triangle with vertices 1, 2 and 4, so the connectivity contains
+1, 2, 4. The lists of all the cells are written one after the other in a single
+array, `indices`. Since the cells can have a different number of vertices, a second
+array, `offsets`, contains the position in `indices` where every cell starts. Its
+last entry is the length of `indices`. For example, cell 1 starts at position 4, and
+ends before position 7, where cell 2 starts.
+
+The same mesh in C++ is
 
 ```cpp
-#include <r3mgc/agglomeration/point_based.h>
-#include <r3mgc/lac/coo_matrix.h>
+FineMesh<2> mesh;
 
-#include <fstream>
-#include <iostream>
-#include <string>
-#include <vector>
+// Where every vertex is.
+mesh.vertices = {{0., 0.}, {1., 0.}, {2., 0.}, {0., 1.}, {1., 1.}, {2., 1.}};
 
-int
-main()
-{
-  // Point i is the position of the DoF i, i.e., of row i of your matrix.
-  std::vector<r3mgc::Point<2>> points;
-  for (unsigned int j = 0; j < 100; ++j)
-    for (unsigned int i = 0; i < 100; ++i)
-      points.emplace_back(i / 99., j / 99.);
+// The vertices of every cell, one cell after the other.
+const std::vector<types::global_dof_index> indices = {0, 1, 4, 3,  // cell 0
+                                                      1, 2, 4,     // cell 1
+                                                      2, 5, 4};    // cell 2
 
-  // Three levels, counting the fine one, and coarse functions of degree 1.
-  const r3mgc::AgglomerationParameters parameters(3, 1);
+// Where every cell starts in indices, and the end.
+const std::vector<std::size_t> offsets = {0, 4, 7, 10};
 
-  // The nodes of the R*-tree have between 2 and 4 children.
-  const auto transfers =
-    r3mgc::build_point_based_transfers<2>(points, parameters);
+mesh.cell_vertices = Connectivity(offsets, indices);
+```
 
-  // Two matrices, starting from the coarsest level.
-  for (std::size_t l = 0; l < transfers.prolongations.size(); ++l)
+In `FineMesh<2>`, 2 is the dimension of the space. In three dimensions, use
+`FineMesh<3>` and points with three coordinates.
+
+- The order of the vertices inside a cell does not matter.
+- If all the cells have the same number of vertices, that number replaces the
+  offsets, e.g., `Connectivity(indices, 3)` for a mesh of triangles.
+- Only the cells have to be listed, not the edges and the faces of the boundary,
+  which mesh files often contain.
+
+Usually these arrays are filled by a loop. This is a grid of n x n squares:
+
+```cpp
+for (unsigned int j = 0; j <= n; ++j)
+  for (unsigned int i = 0; i <= n; ++i)
+    mesh.vertices.emplace_back(double(i) / n, double(j) / n);
+
+std::vector<types::global_dof_index> indices;
+for (unsigned int j = 0; j < n; ++j)
+  for (unsigned int i = 0; i < n; ++i)
     {
-      const r3mgc::COOMatrix P =
-        r3mgc::make_coo_matrix(transfers.prolongations[l]);
-      std::cout << "P_" << l << ": " << P.n_rows << " x " << P.n_cols << '\n';
-
-      std::ofstream file("P_" + std::to_string(l) + ".mtx");
-      r3mgc::write_matrix_market(P, file);
+      const unsigned int corner = j * (n + 1) + i; // bottom left
+      indices.push_back(corner);
+      indices.push_back(corner + 1);
+      indices.push_back(corner + n + 2);
+      indices.push_back(corner + n + 1);
     }
-}
+mesh.cell_vertices = Connectivity(indices, 4);
 ```
 
-#### Points and mesh
+To read a mesh from a file, start from the examples for [Gmsh](examples/gmsh.cc)
+and [VTK](examples/vtk.cc).
 
-The mesh is described by two lists of points, and by the indices of the points
-of every cell, one cell after the other:
+### 2. The degrees of freedom
+
+The mesh describes the geometry. The library also has to know where the unknowns of
+your linear system are. In Lagrangian finite elements, every unknown, or DoF, is the
+value of the solution at one point, the **support point** of the DoF. The
+support points depend on the elements that you use:
+
+![The support points of three finite element spaces on the same mesh](doc/images/dofs.svg)
+
+They are described in the same way as the vertices: a list of points,
+`support_points`, and for every cell the indices of its points,
+`cell_support_points`.
+
+**The index of a support point is the index of its row in the matrix A**: the point
+number 7 in the list is the one of the unknown number 7 of the linear system. The
+library cannot check it, and a different order gives a wrong preconditioner.
+
+With linear (or bilinear) continuous elements, the support points are the
+vertices. If the unknowns are numbered as the vertices, there is nothing to add:
 
 ```cpp
-#include <r3mgc/agglomeration/cell_based.h>
-
-r3mgc::FineMesh<2> mesh;
-mesh.vertices            = vertices;                          // points
-mesh.cell_vertices       = r3mgc::Connectivity(cells, 4);     // 4 per cell
-mesh.support_points      = support_points;                    // points
-mesh.cell_support_points = r3mgc::Connectivity(cell_dofs, 9); // 9 for Q^2
-
-const auto transfers = r3mgc::build_cell_based_transfers<2>(
-  mesh, r3mgc::FineSpaceType::continuous, parameters);
+mesh.support_points      = mesh.vertices;
+mesh.cell_support_points = mesh.cell_vertices;
 ```
 
-- The order of the indices inside a cell does not matter.
-- Mixed meshes (e.g., triangles and quadrilaterals): use
-  `Connectivity(offsets, indices)`, where the vertices of cell `k` are
-  `indices[offsets[k]]`, ..., `indices[offsets[k+1]-1]`. The same holds for the
-  DoFs of the cells.
-- In a DG space every cell has its own DoFs. Points of different cells at the
-  same position must be repeated, with different indices.
+With all the other elements, these two members come from your finite element code,
+which knows the position of the DoFs and the DoFs of every cell. In the figure, with
+quadratic elements, the DoFs of cell 1 are 1, 2, 4 (vertices), 7, 13, 9 (edges).
+With discontinuous elements, every cell has its own DoFs: vertex 4 belongs to
+three cells, and it is the support point of three different DoFs, 2, 6 and 9.
 
-#### Several DoFs per point
+The page [Mesh and degrees of freedom](doc/mesh_and_dofs.md) contains the code for
+the three cases, and explains how to pass **several DoFs per point**, e.g., the
+components of a displacement.
 
-For problems such as elasticity, list every point once, and pass the number of
-components and the DoF indices: entry `i * n_components + c` is the DoF of
-component `c` at point `i`. Both functions take these two last arguments.
+### 3. Boundary conditions
+
+The support points must be the ones of the rows of A, no more and no less. With
+Dirichlet conditions:
+
+- if the constrained DoFs **are still in the matrix**, with only a diagonal entry in
+  their row, pass their support points like all the others;
+- if they **were removed from the matrix**, also remove their support points, and
+  number the remaining ones as the rows of the smaller matrix.
+
+If a condition constrains only some of the components of a point, e.g., the
+normal displacement, the constrained DoFs must stay in the matrix. Neumann and Robin
+conditions do not require anything. See
+[Boundary conditions](doc/boundary_conditions.md) for the details.
+
+### 4. The prolongation matrices
+
+There are two ways to group a mesh into agglomerates:
+
+![Cell-based and point-based agglomeration](doc/images/agglomeration.svg)
+
+- **Cell-based** agglomeration groups the cells. It is the only choice for
+  discontinuous elements.
+- **Point-based** agglomeration groups the support points, and does not need the
+  mesh. It is only for continuous elements.
 
 ```cpp
-const auto transfers = r3mgc::build_point_based_transfers<2>(
-  points, parameters, n_components, dof_indices);
+// Three levels, including yours, and coarse functions of degree 1.
+const AgglomerationParameters parameters(3, 1);
+
+// Group the cells. The template argument is the parameter m.
+const auto transfers =
+  build_cell_based_transfers<2>(mesh, FineSpaceType::continuous, parameters);
+
+// Group the points: the cells are not needed.
+const auto point_based =
+  build_point_based_transfers<2>(mesh.support_points, parameters);
 ```
 
-#### Dirichlet boundary conditions
+For discontinuous elements, use `FineSpaceType::discontinuous`. The functions are in
+the headers `r3mgc/agglomeration/cell_based.h` and
+`r3mgc/agglomeration/point_based.h`.
 
-The points must be the ones of the rows of your matrix, no more and no less. If
-the DoFs on the boundary are still in the matrix (with a diagonal row), pass
-their points like all the others. If they were removed from it, leave them out.
+The result contains one matrix between every level and the next finer one:
 
-### 3. Choose the parameters
+![The levels of the hierarchy and the prolongation matrices](doc/images/prolongations.svg)
 
-- **Coarse degree**: 1 is a good start. You do not have to tell the library the
-  degree of your discretization, but the coarse degree should not be larger.
-  `AgglomerationParameters(3, {1, 2})` uses degree 1 on the coarsest level, and
-  2 on the next one.
-- **Minimum number of children `m`** (the template argument): larger values give
-  larger agglomerates, and a faster coarsening. Start with 2. If an exception
-  says that the hierarchy is not admissible, increase it: high coarse degrees and
-  3d problems need more points per agglomerate, e.g., `m = 4`. Continuous
-  linear elements on tetrahedra need even more with cell-based agglomeration,
-  since the mesh has many more cells than vertices: start with `m = 6`, but some
-  meshes need more, e.g., `m = 10`. Point-based agglomeration is not affected.
-- **Number of levels**: it includes the fine one. If the problem is too small for
-  it, the exception says how many levels are available.
+On the coarse levels there are no cells, but only the boxes of the agglomerates. On
+every box there is a small set of DoFs: its corners, if the coarse degree is 1. A
+prolongation matrix takes the values at the DoFs of a level, and returns the
+values at the DoFs of the next one. The restriction is its transpose.
 
-If something is wrong, the library throws an exception derived from
-`std::exception`, in release mode too, and never returns matrices that would make
-`P^T A P` singular because of the agglomerates.
-
-### 4. Use the matrices
-
-`transfers.prolongations[l]` goes from the coarse level `l` to the next finer
-one. Level 0 is the coarsest, and the rows of the last matrix are your DoFs. The
-restrictions are the transposes. If you need the matrices that go from each
-level directly to the fine one, call `build_composite_prolongations(transfers)`.
-
-`COOMatrix` has the arrays `row_indices`, `col_indices` (64 bit, from zero), and
-`values`.
-
-**PETSc** (one process). The levels of `PCMG` are numbered in the same way:
+`transfers.prolongations[0]` is the coarsest matrix, and the rows of the last one are
+the rows of A. Every matrix can be converted to the coordinate (COO) format, i.e.,
+three arrays with the row, the column and the value of every entry, which all the
+frameworks accept. It can also be written to a file:
 
 ```cpp
-#include <petscksp.h>
-
-Mat
-to_petsc(const r3mgc::COOMatrix &P)
-{
-  std::vector<PetscInt> rows(P.row_indices.begin(), P.row_indices.end());
-  std::vector<PetscInt> cols(P.col_indices.begin(), P.col_indices.end());
-
-  Mat matrix;
-  MatCreate(PETSC_COMM_SELF, &matrix);
-  MatSetSizes(matrix, P.n_rows, P.n_cols, P.n_rows, P.n_cols);
-  MatSetType(matrix, MATSEQAIJ);
-  MatSetPreallocationCOO(matrix, rows.size(), rows.data(), cols.data());
-  MatSetValuesCOO(matrix, P.values.data(), INSERT_VALUES);
-  return matrix;
-}
-
-void
-set_up_multigrid(PC pc, const r3mgc::MultilevelTransfers<2> &transfers)
-{
-  const PetscInt n_coarse_levels = transfers.prolongations.size();
-  PCSetType(pc, PCMG);
-  PCMGSetLevels(pc, n_coarse_levels + 1, nullptr);
-  PCMGSetGalerkin(pc, PC_MG_GALERKIN_BOTH); // PETSc computes P^T A P
-  for (PetscInt l = 0; l < n_coarse_levels; ++l)
-    {
-      Mat P = to_petsc(r3mgc::make_coo_matrix(transfers.prolongations[l]));
-      PCMGSetInterpolation(pc, l + 1, P);
-      MatDestroy(&P);
-    }
-}
+// Write every matrix to a file, in the Matrix Market format.
+for (std::size_t l = 0; l < transfers.prolongations.size(); ++l)
+  {
+    const COOMatrix P = make_coo_matrix(transfers.prolongations[l]);
+    std::ofstream   file("P_" + std::to_string(l) + ".mtx");
+    write_matrix_market(P, file);
+  }
 ```
 
-**Python**: `P = scipy.io.mmread("P_1.mtx").tocsr()`.
+The example [petsc.cc](examples/petsc.cc) solves a problem with PETSc. See
+[Prolongation matrices](doc/matrices.md) for the numbering of the coarse DoFs, and
+for the matrices that go directly from each level to the finest one.
 
-## Layout
+### 5. Choosing the parameters
 
-```
-include/r3mgc/agglomeration/   Transfer matrices of the multilevel hierarchy
-include/r3mgc/base/            Point, BoundingBox, ArrayView, exceptions, index types
-include/r3mgc/boost_adaptors/  Boost.Geometry traits for Point and BoundingBox
-include/r3mgc/fe/              Gauss-Lobatto points, Lagrange basis of the coarse spaces
-include/r3mgc/lac/             Dense and sparse matrices, COO and Matrix Market output
-include/r3mgc/mesh/            Description of the fine mesh for cell-based agglomeration
-include/r3mgc/rtree/           R-tree construction, traversal, agglomeration hierarchy
-tests/<module>/                deal.II-style tests: <name>.cc + <name>.output
-cmake/                         test pickup macro and test driver
-```
+The parameters are the number of levels, the degree p' of the coarse functions, and
+`m`, the minimum number of children of the nodes of the R\*-tree. A larger `m`
+gives larger agglomerates.
 
-## Building and testing
+- Do not use a coarse degree larger than the degree of your elements.
+- Do not increase the degree towards coarser levels.
+- Do not use a small `m` with a high coarse degree or in three dimensions, since every
+  agglomerate needs enough support points. Start with `m = 2` in two dimensions, and
+  with `m = 4` in three.
 
-Requirements: a C++17 compiler, CMake >= 3.16, Boost >= 1.70.
+If the parameters are not suitable, the library throws an exception that explains
+the problem, and does not return any matrix. In most cases, the solution is to
+increase `m`. See [Parameters and exceptions](doc/parameters.md).
 
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBoost_ROOT=/path/to/boost
-cmake --build build -j
-ctest --test-dir build --output-on-failure
-```
+## Examples and documentation
 
-The default build type is `Debug`, in which the internal consistency checks
-(`R3MGC_Assert`) are active. Use `-DCMAKE_BUILD_TYPE=Release` to disable them.
+- The [example gallery](doc/examples.md) contains complete programs, which are
+  compiled and run by the tests.
+- The documentation consists of the pages linked above and of the description of
+  all the classes and functions. To generate it with
+  [Doxygen](https://www.doxygen.nl), run `doxygen doc/Doxyfile` in this
+  directory, and open `build/doc/html/index.html`.
+- To contribute, see [Development](doc/development.md).
 
-### Tests
+## References
 
-Tests work like the ones of deal.II. Every file `tests/<module>/<name>.cc` is a
-program that writes its results to `r3mglog` (see `tests/tests.h`). The output
-is compared with the expected output `<name>.output`, or with
-`<name>.debug.output` / `<name>.release.output` if the output depends on the
-build type. To add a test, write the `.cc` file, run it once, check its output
-*by hand*, and save it as the expected output. Modules are registered in
-`tests/CMakeLists.txt`. `ctest -R rtree/` runs the tests of a single module.
+[1] D. Polverino, M. Feder, L. Heltai. *R3MG-C: a high-order algebraic-geometric
+multilevel preconditioner for continuous finite element discretizations*. 2026.
+[arXiv:2607.28235](https://arxiv.org/abs/2607.28235).
 
-### Code style
-
-The code follows the deal.II style, enforced by the `.clang-format` file (the
-one of deal.II, with the include categories adapted to R3MG-C):
-
-```sh
-clang-format -i $(find include tests -name "*.h" -o -name "*.cc")
-```
+[2] M. Feder, A. Cangiani, L. Heltai. *R3MG: R-tree based agglomeration of
+polytopal grids with applications to multilevel methods*. Journal of
+Computational Physics 526, 113773, 2025.
+[doi:10.1016/j.jcp.2025.113773](https://doi.org/10.1016/j.jcp.2025.113773).

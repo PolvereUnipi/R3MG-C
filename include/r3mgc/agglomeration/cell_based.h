@@ -72,7 +72,9 @@ R3MGC_NAMESPACE_OPEN
  * build_point_based_transfers(): for a scalar space, the degree of freedom i is
  * by default the one of the support point i. If @p n_components degrees of
  * freedom share each support point, entry i*n_components+c of @p dof_indices is
- * the degree of freedom of component c at the i-th support point.
+ * the degree of freedom of component c at the i-th support point. In
+ * particular, the degrees of freedom of a point can only be removed from the
+ * system matrix all together, e.g., because of a boundary condition.
  *
  * The polynomial degree of the fine space is not needed. The coarse degrees
  * should not be larger than it: this cannot be checked here, and the

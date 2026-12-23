@@ -1,0 +1,9 @@
+cell-based
+  P_0: 256 x 64
+  P_1: 1089 x 256
+point-based
+  P_0: 276 x 72
+  P_1: 1089 x 276
+two components
+  P_0: 512 x 128
+  P_1: 2178 x 512

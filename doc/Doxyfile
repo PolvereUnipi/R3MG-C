@@ -1,0 +1,42 @@
+# Configuration of Doxygen. Run "doxygen doc/Doxyfile" in the main directory.
+
+PROJECT_NAME           = R3MG-C
+PROJECT_BRIEF          = "Prolongation matrices for multilevel preconditioners by R*-tree agglomeration"
+OUTPUT_DIRECTORY       = build/doc
+CREATE_SUBDIRS         = NO
+GENERATE_LATEX         = NO
+GENERATE_HTML          = YES
+GENERATE_TREEVIEW      = YES
+HTML_COLORSTYLE        = LIGHT
+
+INPUT                  = README.md doc examples include
+FILE_PATTERNS          = *.h *.cc *.md
+EXCLUDE                = doc/images
+RECURSIVE              = YES
+USE_MDFILE_AS_MAINPAGE = README.md
+IMAGE_PATH             = doc/images
+STRIP_FROM_PATH        = . include
+STRIP_FROM_INC_PATH    = include
+SOURCE_BROWSER         = YES
+
+# The first sentence of a comment is its brief description.
+JAVADOC_AUTOBRIEF      = YES
+MARKDOWN_SUPPORT       = YES
+TOC_INCLUDE_HEADINGS   = 3
+
+# Do not show what users should not use.
+EXTRACT_PRIVATE        = NO
+EXCLUDE_SYMBOLS        = r3mgc::internal r3mgc::internal::* internal
+HIDE_UNDOC_CLASSES     = YES
+
+# The namespace is opened and closed by macros.
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = YES
+EXPAND_ONLY_PREDEF     = YES
+PREDEFINED             = R3MGC_DOXYGEN \
+                         "R3MGC_NAMESPACE_OPEN=namespace r3mgc {" \
+                         "R3MGC_NAMESPACE_CLOSE=}"
+
+WARN_IF_UNDOCUMENTED   = NO
+WARN_NO_PARAMDOC       = NO
+QUIET                  = YES

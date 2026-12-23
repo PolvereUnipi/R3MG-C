@@ -13,6 +13,9 @@
 #   cmake -DTEST_EXECUTABLE=<exe> -DTEST_DIRECTORY=<dir>
 #         -DEXPECTED_OUTPUT=<file> -P run_test.cmake
 #
+# With -DUSE_STDOUT=ON, used by the examples, "output" is not written by the test:
+# it is its standard output.
+#
 # It runs the executable in TEST_DIRECTORY, and then compares the file
 # "output" written by the test with EXPECTED_OUTPUT. The test fails if the
 # executable returns a nonzero exit code, if it does not write any output, or
@@ -45,6 +48,10 @@ if(NOT run_result EQUAL 0)
     "The test executable failed with exit code '${run_result}'.\n"
     "stdout:\n${run_stdout}\n"
     "stderr:\n${run_stderr}")
+endif()
+
+if(USE_STDOUT)
+  file(WRITE "${output_file}" "${run_stdout}")
 endif()
 
 if(NOT EXISTS "${output_file}")

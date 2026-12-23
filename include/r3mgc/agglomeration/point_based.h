@@ -58,7 +58,13 @@ R3MGC_NAMESPACE_OPEN
  * can be safely assumed. Fields with different support points (e.g., velocity
  * and pressure with Taylor-Hood elements) need separate calls.
  *
- * The degrees of freedom must be numbered from zero without gaps.
+ * The degrees of freedom must be numbered from zero without gaps, and every
+ * point must have all the components. If a boundary condition only constrains
+ * some of the components of a point (e.g., the normal displacement), these
+ * degrees of freedom cannot be removed from the system matrix: they have to
+ * stay there, with only a diagonal entry in their row. If all the components of
+ * a point are removed from the matrix, the point must not be in
+ * @p support_points.
  *
  * @warning This function is for continuous spaces. In discontinuous ones, the
  * degrees of freedom of different cells have the same support point, and those
